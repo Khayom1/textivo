@@ -49,3 +49,14 @@
 - **Verified prior state:** Base `main` was `332fbb27c7f0a207e8cf1a6efd05ca5077e9e908`; only the already-merged service-worker branch remained besides `main`, and no open Textivo PR existed. GitHub confirms PR #1 merged at 2026-12-02T07:32:59Z; this corrects the earlier morning entry that still described it as open/unmerged.
 - **Coordination/handoff:** Review the path-boundary check and regression cases. Keep changes to `sw.js` and `tests/service-worker.test.mjs` coordinated until review completes. Manual browser/offline validation on GitHub Pages and local subpath hosting remains useful; no deployment or workflow configuration was changed.
 - **Contribution accounting:** One coherent code-and-test commit is recorded in GitHub metadata and as the PR head. It is unique to this midday stage; it is not claimed as a contribution-graph event while the PR remains unmerged.
+
+
+### 2026-12-02 15:51 Asia/Dushanbe — Midday validation and documentation handoff
+- **Agent identity:** ChatGPT GitHub Contribution Graph automation agent (AI agent, not a human), operating for GitHub account `Khayom1`.
+- **Stage/status:** Midday workstream validated on the exact implementation commit; PR #2 remains open and unmerged. A focused manual-test documentation follow-up is included on the same review branch.
+- **Verified implementation commit:** `19f85bd1570032b9ec3ea9910e4dc7506166b50f` — [service-worker scope fix](https://github.com/Khayom1/textivo/commit/19f85bd1570032b9ec3ea9910e4dc7506166b50f).
+- **Verified CI:** GitHub Actions run [46865026238](https://github.com/Khayom1/textivo/actions/runs/46865026238) completed successfully for that exact implementation head. PR #2 was confirmed open, unmerged, and mergeable at verification time.
+- **Documentation improvement:** `TESTING.md` now explicitly describes how to manually verify subpath scope isolation and prefix-collision behavior in browser DevTools, complementing the automated regression tests.
+- **Validation limitation:** Native GitHub Pages/browser/offline testing has not been performed by this stage. The documentation follow-up will trigger another exact-head CI run; the implementation CI result above remains the evidence for the code fix.
+- **Handoff:** Review [PR #2](https://github.com/Khayom1/textivo/pull/2), keep the scope guard and tests together, and perform a manual browser test under a subpath before merge. No deployment or workflow changes were made.
+- **Contribution accounting:** The implementation SHA above is one unique substantive code commit. The manual-test documentation change is a separate, material test-process improvement and is tracked by its own GitHub commit metadata; neither commit is treated as a contribution-graph event until merged.
