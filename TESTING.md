@@ -68,6 +68,7 @@ Keep Termux open while testing. Stop the server with `Ctrl+C`.
 - [ ] Repeat the same whitespace cases in the exported Animated HTML file.
 - [ ] Test transparent canvas export.
 - [ ] Load the app once, then turn off internet and reload to check the service-worker offline cache.
+- [ ] When hosting under a subpath (for example GitHub Pages at `/textivo/`), verify in DevTools that the registered service-worker scope is that subpath and that same-origin requests outside it (for example `/another-app/` or `/textivox/`) are not served from or added to the Textivo cache.
 
 ## 5. Report a failure
 

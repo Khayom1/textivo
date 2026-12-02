@@ -20,6 +20,7 @@ function loadWorker() {
   };
   const self = {
     location: { origin: "https://textivo.test" },
+    registration: { scope: "https://textivo.test/textivo/" },
     clients: { claim: async () => {} },
     skipWaiting: async () => {},
     addEventListener: (name, listener) => listeners.set(name, listener)
@@ -43,15 +44,33 @@ test("does not intercept or cache cross-origin GET requests", () => {
   assert.deepEqual(worker.calls.cachePut, []);
 });
 
-test("continues to cache same-origin GET responses", async () => {
+test("does not intercept or cache same-origin requests outside its registration scope", () => {
+  const worker = loadWorker();
+  for (const url of [
+    "https://textivo.test/another-app/data.json",
+    "https://textivo.test/textivox/data.json"
+  ]) {
+    let intercepted = false;
+    worker.listeners.get("fetch")({
+      request: { method: "GET", url },
+      respondWith() { intercepted = true; }
+    });
+    assert.equal(intercepted, false, `${url} must remain outside the Textivo service-worker scope`);
+  }
+  assert.deepEqual(worker.calls.fetch, []);
+  assert.deepEqual(worker.calls.cacheMatch, []);
+  assert.deepEqual(worker.calls.cachePut, []);
+});
+
+test("continues to cache same-origin GET responses inside its registration scope", async () => {
   const worker = loadWorker();
   let responsePromise;
   worker.listeners.get("fetch")({
-    request: { method: "GET", url: "https://textivo.test/data.json" },
+    request: { method: "GET", url: "https://textivo.test/textivo/data.json" },
     respondWith(promise) { responsePromise = promise; }
   });
   const response = await responsePromise;
   assert.equal(response.ok, true);
-  assert.deepEqual(worker.calls.fetch, ["https://textivo.test/data.json"]);
-  assert.deepEqual(worker.calls.cachePut, ["https://textivo.test/data.json"]);
+  assert.deepEqual(worker.calls.fetch, ["https://textivo.test/textivo/data.json"]);
+  assert.deepEqual(worker.calls.cachePut, ["https://textivo.test/textivo/data.json"]);
 });

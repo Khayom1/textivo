@@ -14,6 +14,9 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin)return;
+  const scope=new URL(self.registration.scope);
+  const scopePrefix=scope.pathname.endsWith('/')?scope.pathname:`${scope.pathname}/`;
+  if(url.origin!==scope.origin||(url.pathname!==scope.pathname&&!url.pathname.startsWith(scopePrefix)))return;
   const isAppAsset=(url.pathname.endsWith('/index.html')||url.pathname.endsWith('/'))||url.pathname.endsWith('/js/app.js')||url.pathname.endsWith('/css/style.css');
   if(isAppAsset){
     event.respondWith((async()=>{

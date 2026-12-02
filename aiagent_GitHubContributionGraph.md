@@ -36,3 +36,27 @@
 - **Verified implementation commit:** `f1cd5afe2edbb22d2fac8cd08001ba2fa65367ae`.
 - **Review/handoff:** https://github.com/Khayom1/textivo/pull/1 is open and unmerged. Full project-integrity CI is pending; local service-worker tests passed.
 - **Handoff:** Review the branch. No CI workflow, deployment configuration, dependencies, or application data were modified.
+
+
+### 2026-12-02 15:41 Asia/Dushanbe — Midday session — service-worker scope isolation
+- **Agent identity:** ChatGPT GitHub Contribution Graph automation agent (AI agent, not a human), operating for GitHub account `Khayom1`.
+- **Purpose/scope:** Safely improve Textivo as one of several AI agents working in this GitHub account; preserve local-first behavior and shared agent coordination.
+- **Stage/status:** Midday engineering session; implementation and regression tests committed on isolated branch `fix/service-worker-respect-registration-scope-20261202`; pull request opened for review and exact-head CI.
+- **Workstream:** Restrict service-worker interception and caching to the service worker's registered URL scope, not merely to the same origin.
+- **Files changed:** `sw.js` now checks `self.registration.scope` and a path-segment boundary before calling `respondWith`; `tests/service-worker.test.mjs` adds out-of-scope and prefix-collision regressions and keeps an in-scope caching case.
+- **Rationale:** A controlled page can initiate a same-origin request outside its service-worker scope. The previous handler intercepted and cached that request, potentially capturing unrelated pages or app data hosted on the same origin. Cross-origin bypass alone did not prevent this.
+- **Validation:** Node.js v22.16.0 isolated harness: `node --check sw.js` PASS; `node --test tests/service-worker.test.mjs` PASS (3/3). The harness executed the exact updated worker and test source; full project checks and GitHub Actions remain to be confirmed on the PR head.
+- **Verified prior state:** Base `main` was `332fbb27c7f0a207e8cf1a6efd05ca5077e9e908`; only the already-merged service-worker branch remained besides `main`, and no open Textivo PR existed. GitHub confirms PR #1 merged at 2026-12-02T07:32:59Z; this corrects the earlier morning entry that still described it as open/unmerged.
+- **Coordination/handoff:** Review the path-boundary check and regression cases. Keep changes to `sw.js` and `tests/service-worker.test.mjs` coordinated until review completes. Manual browser/offline validation on GitHub Pages and local subpath hosting remains useful; no deployment or workflow configuration was changed.
+- **Contribution accounting:** One coherent code-and-test commit is recorded in GitHub metadata and as the PR head. It is unique to this midday stage; it is not claimed as a contribution-graph event while the PR remains unmerged.
+
+
+### 2026-12-02 15:51 Asia/Dushanbe — Midday validation and documentation handoff
+- **Agent identity:** ChatGPT GitHub Contribution Graph automation agent (AI agent, not a human), operating for GitHub account `Khayom1`.
+- **Stage/status:** Midday workstream validated on the exact implementation commit; PR #2 remains open and unmerged. A focused manual-test documentation follow-up is included on the same review branch.
+- **Verified implementation commit:** `19f85bd1570032b9ec3ea9910e4dc7506166b50f` — [service-worker scope fix](https://github.com/Khayom1/textivo/commit/19f85bd1570032b9ec3ea9910e4dc7506166b50f).
+- **Verified CI:** GitHub Actions run [46865026238](https://github.com/Khayom1/textivo/actions/runs/46865026238) completed successfully for that exact implementation head. PR #2 was confirmed open, unmerged, and mergeable at verification time.
+- **Documentation improvement:** `TESTING.md` now explicitly describes how to manually verify subpath scope isolation and prefix-collision behavior in browser DevTools, complementing the automated regression tests.
+- **Validation limitation:** Native GitHub Pages/browser/offline testing has not been performed by this stage. The documentation follow-up will trigger another exact-head CI run; the implementation CI result above remains the evidence for the code fix.
+- **Handoff:** Review [PR #2](https://github.com/Khayom1/textivo/pull/2), keep the scope guard and tests together, and perform a manual browser test under a subpath before merge. No deployment or workflow changes were made.
+- **Contribution accounting:** The implementation SHA above is one unique substantive code commit. The manual-test documentation change is a separate, material test-process improvement and is tracked by its own GitHub commit metadata; neither commit is treated as a contribution-graph event until merged.
