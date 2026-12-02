@@ -157,6 +157,7 @@ Requires Node.js 20 or newer:
 ```bash
 node --check js/app.js
 node --check sw.js
+node --test tests/service-worker.test.mjs
 node --check scripts/check-project.mjs
 node scripts/check-project.mjs
 python -m json.tool manifest.json > /dev/null

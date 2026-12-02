@@ -13,6 +13,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
+  if(url.origin!==self.location.origin)return;
   const isAppAsset=(url.pathname.endsWith('/index.html')||url.pathname.endsWith('/'))||url.pathname.endsWith('/js/app.js')||url.pathname.endsWith('/css/style.css');
   if(isAppAsset){
     event.respondWith((async()=>{
