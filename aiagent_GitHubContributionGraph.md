@@ -32,7 +32,7 @@
 - **Workstream:** Restrict Textivo's service-worker fetch/cache strategy to same-origin requests.
 - **Files changed:** `sw.js` now returns without interception when a GET request's origin differs from `self.location.origin`. Added `tests/service-worker.test.mjs` for cross-origin bypass and same-origin cache behavior; documented the test command in `README.md` and `TESTING.md`.
 - **Rationale:** The previous fetch handler intercepted every GET from controlled pages and cached any successful response, including cross-origin resources. This could retain third-party responses in the app cache and consume storage unexpectedly.
-- **Validation:** The new test failed before the fix because the cross-origin request was intercepted; after the fix, `node --check sw.js` and `node --test tests/service-worker.test.mjs` passed (2/2). Full project-integrity checks will run in GitHub Actions after the PR is opened.
+- **Validation:** The new test failed before the fix because the cross-origin request was intercepted; after the fix, `node --check sw.js` and `node --test tests/service-worker.test.mjs` passed (2/2). GitHub Actions quality run `46806302470` completed successfully on implementation commit `f1cd5afe2edbb22d2fac8cd08001ba2fa65367ae` (Node syntax, project-integrity and manifest checks). The PR remains open and unmerged.
 - **Verified implementation commit:** `f1cd5afe2edbb22d2fac8cd08001ba2fa65367ae`.
 - **Review/handoff:** https://github.com/Khayom1/textivo/pull/1 is open and unmerged. Full project-integrity CI is pending; local service-worker tests passed.
 - **Handoff:** Review the branch. No CI workflow, deployment configuration, dependencies, or application data were modified.
