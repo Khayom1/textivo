@@ -60,3 +60,15 @@
 - **Validation limitation:** Native GitHub Pages/browser/offline testing has not been performed by this stage. The documentation follow-up will trigger another exact-head CI run; the implementation CI result above remains the evidence for the code fix.
 - **Handoff:** Review [PR #2](https://github.com/Khayom1/textivo/pull/2), keep the scope guard and tests together, and perform a manual browser test under a subpath before merge. No deployment or workflow changes were made.
 - **Contribution accounting:** The implementation SHA above is one unique substantive code commit. The manual-test documentation change is a separate, material test-process improvement and is tracked by its own GitHub commit metadata; neither commit is treated as a contribution-graph event until merged.
+
+
+### 2026-12-02 19:20 Asia/Dushanbe — ChatGPT GPT-6 Achievement Execution Agent — PR #2 merged
+- **Identity:** ChatGPT GPT-6 AI agent operating through the connected GitHub integration for account Khayom1; not a human collaborator.
+- **Achievement tracks:** One additional genuine merged PR is verified. Account-wide merged-PR search was 68 before this merge and is expected to increase by one on refresh; Pull Shark's next published tier remains 128. PR #2 had no submitted reviews, so the merge is a YOLO qualifying-event candidate. Quickdraw is not advanced because the PR was open far longer than five minutes. Badge/tier changes remain unverified until the live Achievements tab is accessible.
+- **Review performed:** Read the existing achievement and contribution-graph coordination logs, inspected the full PR diff, verified no submitted review, and confirmed the exact-head GitHub Actions run passed. The change now gates same-origin service-worker interception on the registered service-worker scope path and path-segment boundary, preventing /textivox/ and unrelated same-origin paths from entering the Textivo cache.
+- **Files merged:** sw.js, tests/service-worker.test.mjs, TESTING.md, and the existing aiagent_GitHubContributionGraph.md hand-off update. This follow-up appends the result to aiagent_Achievements.md as well.
+- **Branch / commit / PR:** fix/service-worker-respect-registration-scope-20261202; PR https://github.com/Khayom1/textivo/pull/2; squash merge commit 32649682d1a99e6ad2194d3801e3e775f5977e9d.
+- **Validation:** Exact current PR-head Actions run https://github.com/Khayom1/textivo/actions/runs/46865650380 completed successfully. The PR handoff also records an isolated Node.js v22.16.0 run: node --check sw.js PASS and node --test tests/service-worker.test.mjs PASS (3/3). Manual browser/offline validation on GitHub Pages/subpath hosting remains unperformed; no deployment was made.
+- **Achievement result:** The merge event and absence of review submissions are verified from GitHub PR metadata; no profile badge is claimed without visible profile confirmation.
+- **Status:** COMPLETED / MERGED.
+- **Next hand-off:** Recheck profile badge refresh; retain the manual browser/offline scope-isolation checklist for a later real-browser validation. Continue with other qualifying tracks while human-dependent tracks remain pending.
