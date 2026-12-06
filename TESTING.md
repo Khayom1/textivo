@@ -98,3 +98,10 @@ The table above describes expected behavior, not completed browser tests. Record
 ## 5. Report a failure
 
 If a command fails, copy the complete Termux output. If a browser feature fails, include the exact steps and a screenshot. Do not send passwords or GitHub tokens.
+## Export validation
+
+Verify that Tajik characters remain readable in PNG exports.
+
+- Verify that SVG exports preserve text formatting.
+
+- Verify that JSON imports restore text and canvas settings.
