@@ -70,6 +70,38 @@ Keep Termux open while testing. Stop the server with `Ctrl+C`.
 - [ ] Load the app once, then turn off internet and reload to check the service-worker offline cache.
 - [ ] When hosting under a subpath (for example GitHub Pages at `/textivo/`), verify in DevTools that the registered service-worker scope is that subpath and that same-origin requests outside it (for example `/another-app/` or `/textivox/`) are not served from or added to the Textivo cache.
 
+## 4.1. Multilingual typography regression cases
+
+Use a fresh project (back up any existing work first). Enter the synthetic samples below exactly, using separate editable lines only when specified. Run each case independently.
+
+| ID | Sample | Steps | Expected result |
+| --- | --- | --- | --- |
+| TG-01 | `ғӣқӯҳҷ` | Enter as one line; inspect editor, preview and counters. | All six letters remain intact; 6 characters, 1 word, 1 line. |
+| TG-02 | `ғӣқӯҳҷ` | Apply Uppercase, then Lowercase. | Uppercase produces `ҒӢҚӮҲҶ`; lowercase restores the original six letters. |
+| TG-03 | `Hello Мир Салом` | Enter as one line and inspect counters; switch the interface EN → RU → TG. | 15 characters including spaces, 3 words, 1 line; changing interface language does not change the text. |
+| TG-04 | Line 1: `Салом`; line 2: `Hello` | Create two editable lines; inspect counters and preview. | Two lines, two words; both lines remain in order. |
+| TG-05 | `Салом ҷаҳон` | Select only `ҷаҳон`, apply a distinct color, then Undo and Redo. | Only the selected word changes; Undo restores the previous style; Redo reapplies it without altering characters. |
+| TG-06 | `Ҳаёт ва дониш` | Use Find and Replace to replace `дониш` with `илм`. | Editor and preview show `Ҳаёт ва илм`; unrelated words remain unchanged. |
+
+### Export regression cases (second contributor)
+
+Using the same samples, add reproducible cases for PNG, SVG and Project JSON. Include the selected canvas ratio and style settings, expected output, and actual observed result. Check that Tajik letters and line breaks survive the export or round-trip.
+
+### Execution record
+
+The table above describes expected behavior, not completed browser tests. Record observations separately. Use PASS, FAIL or NOT RUN; include browser/version, device, and reproduction steps for failures.
+
+| Case ID | Browser/device | Observed result | Status |
+| --- | --- | --- | --- |
+| TG-01–TG-06 | Not recorded | Not tested in a browser for this change | NOT RUN |
+
 ## 5. Report a failure
 
 If a command fails, copy the complete Termux output. If a browser feature fails, include the exact steps and a screenshot. Do not send passwords or GitHub tokens.
+## Export validation
+
+Verify that Tajik characters remain readable in PNG exports.
+
+- Verify that SVG exports preserve text formatting.
+
+- Verify that JSON imports restore text and canvas settings.
