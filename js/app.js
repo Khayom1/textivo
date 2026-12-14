@@ -213,9 +213,40 @@ function captureSelection(){
 document.addEventListener("selectionchange",captureSelection);
 editor.addEventListener("input",()=>{remember();updatePreview()});
 
+const graphemeSegmenter = typeof globalThis.Intl?.Segmenter === "function"
+  ? new Intl.Segmenter(undefined, {granularity: "grapheme"})
+  : null;
+
+function* graphemes(text) {
+  if (graphemeSegmenter) {
+    for (const {segment} of graphemeSegmenter.segment(text)) yield segment;
+    return;
+  }
+  // Older engines: keep flag pairs, combining marks, modifiers and ZWJ chains together.
+  const pattern = /\p{Regional_Indicator}{2}|.[\p{Mark}\p{Emoji_Modifier}]*(?:\u200d.[\p{Mark}\p{Emoji_Modifier}]*)*/gsu;
+  for (const [unit] of text.matchAll(pattern)) yield unit;
+}
+
+// A style boundary can fall inside one grapheme. Use the style of its first
+// code point and advance through the original, unnormalized UTF-16 offsets.
+function* styledGraphemes(runs) {
+  const text = runs.map(run => run.text).join("");
+  let index = 0, offset = 0;
+  for (const unit of graphemes(text)) {
+    while (offset >= runs[index].text.length) {
+      offset -= runs[index++].text.length;
+    }
+    yield {text: unit, style: runs[index].style};
+    offset += unit.length;
+  }
+}
+
 function updateTextStats(){
  const plain=editor.innerText||editor.textContent||"";
- const characters=Array.from(plain.replace(/\n/g,"")).length;
+ let characters=0;
+ for(const line of plain.split(/\r\n?|\n/)){
+   for(const unit of graphemes(line)) characters++;
+ }
  const words=plain.trim()?plain.trim().split(/\s+/).filter(Boolean).length:0;
  const lines=[...editor.children].length;
  const target=$("textStats");
@@ -461,33 +492,30 @@ function svgAttrs(obj) {
   return Object.entries(obj).filter(([,v]) => v != null && v !== "").map(([k,v]) => svgAttr(k,v)).join(" ");
 }
 function svgTextNodes(row, mode, inherited) {
-  const units = [];
-  const makeTspan = (text, style, cls) => {
+  const makeTspan = (text, style) => {
     const safe = svgEscape(text);
     const names={"fontFamily":"font-family","fontSize":"font-size","fontWeight":"font-weight","fontStyle":"font-style","textDecoration":"text-decoration","letterSpacing":"letter-spacing","wordSpacing":"word-spacing","strokeWidth":"stroke-width"};
     const normalized=Object.fromEntries(Object.entries(style).map(([key,value])=>[names[key]||key,value]));
-    units.push({text, style, cls});
-    return `<tspan class="${cls}" ${svgAttrs(normalized)}>${safe}</tspan>`;
+    return `<tspan class="svg-unit" ${svgAttrs(normalized)}>${safe}</tspan>`;
   };
+  const runs = [];
   const walk = (node, parentStyle) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      const value = node.nodeValue || "";
-      if (!value) return "";
-      if (mode === "line") return makeTspan(value, parentStyle, "svg-unit");
-      if (mode === "word") {
-        return value.match(/\s+|[^\s]+/gu)?.map(part => makeTspan(part, parentStyle, "svg-unit")).join("") || "";
-      }
-      return Array.from(value).map(ch => makeTspan(ch, parentStyle, "svg-unit")).join("");
+      if (node.nodeValue) runs.push({text: node.nodeValue, style: parentStyle});
+      return;
     }
-    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
     const style = svgStyleAttributes(node, parentStyle);
-    const children = Array.from(node.childNodes).map(child => walk(child, style)).join("");
-    return children;
+    node.childNodes.forEach(child => walk(child, style));
   };
   const rowStyle=getComputedStyle(row);
   const rowInherited={...inherited,fontFamily:rowStyle.fontFamily||inherited.fontFamily,fontSize:rowStyle.fontSize||inherited.fontSize,fontWeight:rowStyle.fontWeight||inherited.fontWeight,fontStyle:rowStyle.fontStyle||inherited.fontStyle,textDecoration:rowStyle.textDecorationLine||inherited.textDecoration,letterSpacing:rowStyle.letterSpacing||inherited.letterSpacing,wordSpacing:rowStyle.wordSpacing||inherited.wordSpacing,fill:svgColor(rowStyle.color,inherited.fill),stroke:rowStyle.webkitTextStrokeColor||inherited.stroke,strokeWidth:rowStyle.webkitTextStrokeWidth||inherited.strokeWidth};
-  const markup = Array.from(row.childNodes).map(node => walk(node, rowInherited)).join("");
-  return {markup, units};
+  row.childNodes.forEach(node => walk(node, rowInherited));
+  const units = mode === "character" ? styledGraphemes(runs) : runs;
+  return Array.from(units, ({text, style}) => {
+    if (mode !== "word") return makeTspan(text, style);
+    return text.match(/\s+|[^\s]+/gu).map(part => makeTspan(part, style)).join("");
+  }).join("");
 }
 function svgAnimationMarkup(targetId, effect, begin, duration, exit=false, repeat="1") {
   if (!effect || effect === "none" || duration <= 0) return "";
@@ -544,7 +572,7 @@ function buildTextivoAnimatedSVG() {
         textDecoration:"none", letterSpacing:rootStyle["letter-spacing"],
         wordSpacing:rootStyle["word-spacing"], fill:rootStyle.fill, stroke:"none", strokeWidth:"0"
       };
-      const {markup, units} = svgTextNodes(row, unitMode, inherited);
+      const markup = svgTextNodes(row, unitMode, inherited);
       const y = (lineIndex + 1) * (fontSize * 1.65);
       const text = document.createElementNS("http://www.w3.org/2000/svg","text");
       text.setAttribute("x","0"); text.setAttribute("y",String(y));
@@ -557,11 +585,11 @@ function buildTextivoAnimatedSVG() {
       measureSvg.appendChild(text);
       const box = text.getBBox();
       longestLineWidth = Math.max(longestLineWidth, box.width);
-      const unitCount = unitMode === "line" ? 1 : Math.max(1, units.length);
+      const targets = unitMode === "line" ? [text] : Array.from(text.querySelectorAll("tspan.svg-unit"));
+      const unitCount = targets.length;
       const lineStart = timeline;
       const enterStart = lineStart;
       const exitStart = mode === "type" ? -1 : mode === "delete" ? lineStart : lineStart + (Math.max(0,unitCount-1)*delay) + duration + deletePause;
-      const targets = unitMode === "line" ? [text] : Array.from(text.querySelectorAll("tspan.svg-unit"));
       targets.forEach((target, unitIndex) => {
         const id = `txv-${lineIndex}-${unitIndex}`;
         target.setAttribute("id",id);
@@ -569,6 +597,10 @@ function buildTextivoAnimatedSVG() {
         const outStart = exitStart + (unitMode === "line" ? 0 : unitIndex*delay);
         let animationMarkup = "";
         if (mode !== "delete" && entrance !== "none") {
+          // Hide waiting characters only in SMIL players. Static viewers retain the text.
+          if (unitMode === "character" && unitStart > 0 && duration > 0) {
+            animationMarkup += '<set attributeName="opacity" to="0" begin="0s" dur="' + (unitStart/1000).toFixed(3) + 's"/>';
+          }
           animationMarkup += svgAnimationMarkup(id, entrance, unitStart, duration, false, mode === "loop" ? "indefinite" : "1");
         }
         if (mode !== "type" && exit !== "none") {
@@ -618,7 +650,7 @@ function buildTextivoAnimatedSVG() {
 ${defs}
 ${background}
 <g transform="${shift}"${shadowFilter ? ` filter="url(#textivo-shadow)"` : ""}>
-${textBlocks.map(text=>text.outerHTML).join("\n")}
+${textBlocks.map(text=>text.outerHTML).join("\n").replaceAll("&nbsp;", "&#160;")}
 </g>
 </svg>`;
     return svg;
@@ -710,9 +742,28 @@ Object.entries(rangeLabels).forEach(([id,label])=>{const c=$(id),o=$(label);cons
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function getLineElements(){return [...editor.children].filter(row=>row.innerText.trim().length>0)}
 function makeCharacterSpans(line){
- const result=[],props=["fontFamily","fontSize","fontWeight","fontStyle","textDecoration","color","backgroundColor","letterSpacing","wordSpacing","textShadow"];
- function visit(node,inherited={}){if(node.nodeType===Node.TEXT_NODE){for(const ch of node.nodeValue){const s=document.createElement("span");s.textContent=ch;props.forEach(p=>{if(inherited[p])s.style[p]=inherited[p]});result.push(s)}return}if(node.nodeType!==Node.ELEMENT_NODE)return;const cs=getComputedStyle(node),next={...inherited};props.forEach(p=>{const v=cs[p];if(v&&v!=="normal"&&v!=="rgba(0, 0, 0, 0)")next[p]=v});node.childNodes.forEach(child=>visit(child,next))}
- const base={},rootStyle=getComputedStyle(line);props.forEach(p=>{const v=rootStyle[p];if(v&&v!=="normal"&&v!=="rgba(0, 0, 0, 0)")base[p]=v});line.childNodes.forEach(child=>visit(child,base));return result;
+ const runs = [];
+ const props = ["fontFamily","fontSize","fontWeight","fontStyle","textDecoration","color","backgroundColor","letterSpacing","wordSpacing","textShadow"];
+ function visit(node, inherited) {
+   if (node.nodeType === Node.TEXT_NODE) {
+     runs.push({text: node.nodeValue, style: inherited});
+     return;
+   }
+   if (node.nodeType !== Node.ELEMENT_NODE) return;
+   const cs = getComputedStyle(node), next = {...inherited};
+   for (const prop of props) {
+     const value = cs[prop];
+     if (value && value !== "normal" && value !== "rgba(0, 0, 0, 0)") next[prop] = value;
+   }
+   node.childNodes.forEach(child => visit(child, next));
+ }
+ visit(line, {});
+ return Array.from(styledGraphemes(runs), ({text, style}) => {
+   const span = document.createElement("span");
+   span.textContent = text;
+   Object.assign(span.style, style);
+   return span;
+ });
 }
 function splitIntoUnits(line,kind){
  if(kind==="line"){const b=document.createElement("div");b.className="motion-line";b.innerHTML=line.innerHTML;return [b]}
