@@ -129,6 +129,21 @@ Object.assign(dict.tg,{replaceNextBtn:"Иваз кардани аввал",repla
 Object.assign(dict.en,{textToolsTitle:"Text tools",textToolsStatus:"Ready. Changes can be undone."});
 Object.assign(dict.ru,{textToolsTitle:"Инструменты текста",textToolsStatus:"Готово. Изменения можно отменить."});
 Object.assign(dict.tg,{textToolsTitle:"Асбобҳои матн",textToolsStatus:"Тайёр. Тағйиротро баргардондан мумкин аст."});
+Object.assign(dict.en,{
+ projectImportBtn:"Import project JSON",importConfirm:"Replace the current workspace with this project?",
+ importInvalid:"Could not open this Textivo project. Check the JSON file. Your current project is unchanged.",
+ importLarge:"The project file exceeds the 2 MB limit.",importDone:"Project imported."
+});
+Object.assign(dict.ru,{
+ projectImportBtn:"Импорт проекта из JSON",importConfirm:"Заменить текущий проект выбранным?",
+ importInvalid:"Не удалось открыть проект Textivo. Проверьте файл JSON. Текущий проект не изменён.",
+ importLarge:"Размер файла проекта превышает 2 МБ.",importDone:"Проект импортирован."
+});
+Object.assign(dict.tg,{
+ projectImportBtn:"Ворид кардани лоиҳа аз JSON",importConfirm:"Лоиҳаи ҷориро бо лоиҳаи интихобшуда иваз мекунед?",
+ importInvalid:"Лоиҳаи Textivo кушода нашуд. Файли JSON-ро санҷед. Лоиҳаи ҷорӣ тағйир наёфт.",
+ importLarge:"Андозаи файли лоиҳа аз 2 МБ зиёд аст.",importDone:"Лоиҳа ворид шуд."
+});
 function t(key){return (dict[$("language").value]||dict.en)[key]||dict.en[key]||key}
 function translate(lang){
  const d=dict[lang]||dict.en;
@@ -141,7 +156,7 @@ function translate(lang){
  Object.entries(placeholders).forEach(([id,value])=>{const el=$(id);if(el)el.placeholder=value});
  document.documentElement.lang=lang;
 }
-$("language").addEventListener("change",e=>translate(e.target.value));
+$("language").addEventListener("change",e=>{translate(e.target.value);updateTextStats()});
 
 function normalizeLines(){
  // The workspace is a stack of independent, full-width editable line cards.
@@ -451,7 +466,7 @@ $("copyBtn").addEventListener("click",async()=>{
  catch{alert("Clipboard access is not available. Select and copy the text manually.")}
 });
 $("htmlBtn").addEventListener("click",()=>download("textivo.html",
- `<!doctype html><html lang="${$("language").value}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Textivo Export</title><style>body{margin:0;padding:32px;background:${hasTransparentBackground()?"transparent":$("canvasBg").value};color:${$("defaultColor").value};font-family:Arial,sans-serif}.text-line{white-space:pre-wrap;overflow-wrap:anywhere;text-align:${$("align").value}}</style></head><body><main>${sanitizeEditorHTML(editor.innerHTML)}</main><footer>Created with Textivo · Khayom Abdurahmonov · <a href="https://github.com/Khayom1">GitHub: @Khayom1</a></footer></body></html>`,"text/html"));
+ `<!doctype html><html lang="${$("language").value}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Textivo Export</title><style>body{margin:0;padding:32px;background:${hasTransparentBackground()?"transparent":$("canvasBg").value};color:${$("defaultColor").value};font-family:Arial,sans-serif}main{${$("previewText").style.cssText}}.text-line{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main>${sanitizeEditorHTML(editor.innerHTML)}</main><footer>Created with Textivo · Khayom Abdurahmonov · <a href="https://github.com/Khayom1">GitHub: @Khayom1</a></footer></body></html>`,"text/html"));
 
 /* TEXTIVO_SVG_EXPORT_V12 — native vector + SMIL animation */
 function svgEscape(value) {
@@ -536,7 +551,7 @@ function svgAnimationMarkup(targetId, effect, begin, duration, exit=false, repea
   return opacity + transform;
 }
 function buildTextivoAnimatedSVG() {
-  const rows = Array.from(editor.children).filter(row => (row.textContent || "").length);
+  const rows = Array.from($("previewText").children).filter(row => (row.textContent || "").length);
   if (!rows.length) throw new Error("There is no text to export.");
   const mode = $("loopMode").value;
   const unitMode = $("animateBy").value;
@@ -672,7 +687,7 @@ $("svgBtn").addEventListener("click", exportTextivoSVG); $("pngBtn").addEventLis
  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
  const dimensions={"16:9":[1600,900],"1:1":[1080,1080],"9:16":[1080,1920],"4:5":[1080,1350]};
  [canvas.width,canvas.height]=dimensions[$("canvasPreset").value]||dimensions["16:9"];
- const scale=Math.min(canvas.width/1600,canvas.height/900),rows=[...editor.children].filter(row=>(row.textContent||"").trim());
+ const scale=Math.min(canvas.width/1600,canvas.height/900),rows=[...$("previewText").children].filter(row=>(row.textContent||"").trim());
  if(!hasTransparentBackground()){ctx.fillStyle=$("canvasBg").value;ctx.fillRect(0,0,canvas.width,canvas.height)}
  const baseSize=(Number($("size").value)||32)*scale;
  const lineHeight=Math.max(baseSize*1.7,(canvas.height-100*scale)/Math.max(rows.length,1));
@@ -925,7 +940,7 @@ $("animationStatus").textContent=t("ready");
   };
   const htmlBtn = addButton("portableHtmlBtn", "Export animated HTML");
   const jsonBtn = addButton("projectJsonBtn", "Export project JSON");
-  const importBtn = addButton("projectImportBtn", "Import project JSON");
+  const importBtn = addButton("projectImportBtn", t("projectImportBtn"));
   const fileInput = document.createElement("input");
   fileInput.type = "file"; fileInput.accept = ".json,application/json";
   fileInput.hidden = true; fileInput.id = "projectImportFile";
@@ -974,27 +989,73 @@ $("animationStatus").textContent=t("ready");
     saveFile("textivo-project.json", safeJSON(snapshot()), "application/json");
   });
 
+  function prepareImport(data) {
+    const {content, settings} = data || {};
+    if (data?.format !== "textivo-project" || typeof content?.html !== "string" ||
+        !settings || typeof settings !== "object" || Array.isArray(settings)) return null;
+
+    // An empty editable line is valid. Missing lines would trigger the sample text in normalizeLines().
+    const template = document.createElement("template");
+    template.innerHTML = sanitizeEditorHTML(content.html);
+    const rows = template.content;
+    // Applying a style to Select all wraps the exported lines in a span.
+    if (!rows.childElementCount || [...rows.childNodes].some(node => {
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim() !== "";
+      return node.tagName !== "DIV" && !node.querySelector("div.text-line");
+    })) return null;
+
+    const color = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+    const changes = [];
+    for (const id of ids) {
+      const el = $(id), value = settings[id];
+      if (!el || value === undefined) continue;
+      if (el.type === "checkbox") {
+        if (typeof value !== "boolean") return null;
+        changes.push([el, "checked", value]);
+        continue;
+      }
+      if (typeof value !== "string" && typeof value !== "number") return null;
+      if (el.tagName === "SELECT" && [...el.options].some(o => o.value === String(value))) {
+        changes.push([el, "value", String(value)]);
+      } else if (el.type === "number" || el.type === "range") {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return null;
+        changes.push([el, "value", Math.max(Number(el.min), Math.min(Number(el.max), n))]);
+      } else if (el.type === "color" && color(value)) {
+        changes.push([el, "value", value]);
+      }
+    }
+    return {
+      rows, changes, language: ["en","ru","tg"].includes(data.language) ? data.language : "en",
+      background: color(content.background) ? content.background : "#20202b",
+      transparent: content.transparentBackground === true,
+      defaultColor: color(content.defaultColor) ? content.defaultColor : "#ffffff"
+    };
+  }
+
   importBtn.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", async () => {
-    const file = fileInput.files && fileInput.files[0];
+    const file = fileInput.files[0];
     if (!file) return;
+    let next;
     try {
-      if(file.size>2000000)throw new Error("Project file exceeds the 2 MB safety limit.");
-      const data=JSON.parse(await file.text());
-      if(data.format!=="textivo-project"||!data.content||typeof data.content.html!=="string"||!data.settings||typeof data.settings!=="object")throw new Error("This is not a valid Textivo project file.");
-      if(!confirm("Replace the current Textivo workspace with this project?"))return;
-      editor.innerHTML=sanitizeEditorHTML(data.content.html);
-      $("language").value=["en","ru","tg"].includes(data.language)?data.language:"en";
-      $("canvasBg").value=/^#[0-9a-f]{6}$/i.test(data.content.background||"")?data.content.background:"#20202b";
-      $("transparentBg").checked=!!data.content.transparentBackground;
-      $("defaultColor").value=/^#[0-9a-f]{6}$/i.test(data.content.defaultColor||"")?data.content.defaultColor:"#ffffff";
-      const allowed=new Set(["font","size","color","highlight","transparentHighlight","spacing","wordSpacing","weight","align","shadow","linePause","deletePause","loopMode","animateBy","entranceEffect","exitEffect","unitDuration","unitDelay","canvasPreset"]);
-      Object.entries(data.settings).forEach(([id,value])=>{if(!allowed.has(id))return;const el=$(id);if(!el)return;if(el.type==="checkbox")el.checked=!!value;else if(el.tagName==="SELECT"&&[...el.options].some(o=>o.value===String(value)))el.value=String(value);else if(el.type==="number"||el.type==="range"){const n=Number(value);if(Number.isFinite(n))el.value=String(Math.max(Number(el.min)||-Infinity,Math.min(Number(el.max)||Infinity,n)))}else if(el.type==="color"&&/^#[0-9a-f]{6}$/i.test(String(value)))el.value=value});
-      normalizeLines();translate($("language").value);updatePreview();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;
-      $("animationStatus").textContent="Project imported";alert("Textivo project imported safely.");
-    } catch (err) {
-      alert("Could not import project: " + err.message);
+      if (file.size > 2000000) return alert(t("importLarge"));
+      next = prepareImport(JSON.parse(await file.text()));
+    } catch {
+      return alert(t("importInvalid"));
     } finally { fileInput.value = ""; }
+    if (!next) return alert(t("importInvalid"));
+    if (!confirm(t("importConfirm"))) return;
+    editor.replaceChildren(next.rows);
+    $("language").value = next.language;
+    $("canvasBg").value = next.background;
+    $("transparentBg").checked = next.transparent;
+    $("defaultColor").value = next.defaultColor;
+    for (const [el, property, value] of next.changes) el[property] = value;
+    normalizeLines(); translate(next.language); updatePreview();
+    undoStack = []; redoStack = []; lastRememberedHTML = editor.innerHTML;
+    $("animationStatus").textContent = t("importDone");
+    alert(t("importDone"));
   });
 
   function portableRuntime(){
@@ -1007,15 +1068,26 @@ $("animationStatus").textContent=t("ready");
       "root.style.color=c.defaultColor||'#fff';root.style.textAlign=s.align||'center';",
       "root.style.fontFamily=s.font||'Arial';root.style.fontSize=(s.size||32)+'px';root.style.fontWeight=s.weight||'400';root.style.textShadow=s.shadow||'none';",
       "const sleep=n=>new Promise(r=>setTimeout(r,n));let token=0;",
-      "function frames(name,out){const map=out?{fade:[{opacity:1},{opacity:0}],drop:[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(28px)'}],'slide-right':[ {opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(35px)'}],zoom:[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.55)'}],blur:[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(10px)'}]}:{fade:[{opacity:0},{opacity:1}],rise:[{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],'slide-left':[{opacity:0,transform:'translateX(-35px)'},{opacity:1,transform:'translateX(0)'}],zoom:[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)}],blur:[{opacity:0,filter:'blur(10px)'},{opacity:1,filter:'blur(0)'}],pop:[{opacity:0,transform:'scale(.65)'},{opacity:1,transform:'scale(1.12)',offset:.72},{opacity:1,transform:'scale(1)'}]};return map[name]||[{opacity:1},{opacity:1}]}",
-      "function split(line,kind){\n if(kind==='line'){const x=document.createElement('div');x.className='unit line';x.innerHTML=line.innerHTML;return [x]}\n const out=[];\n function walk(node,styles){\n  if(node.nodeType===3){for(const ch of node.nodeValue){const x=document.createElement('span');x.className='unit';x.textContent=ch;Object.assign(x.style,styles);out.push(x)}return}\n  if(node.nodeType!==1)return;\n  const cs=getComputedStyle(node),next={...styles};\n  ['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','color','backgroundColor','letterSpacing','wordSpacing','textShadow'].forEach(k=>{const v=cs[k];if(v&&v!=='normal'&&v!=='rgba(0, 0, 0, 0)')next[k]=v});\n  node.childNodes.forEach(n=>walk(n,next))\n }\n const rootStyle=getComputedStyle(line),base={};\n ['fontFamily','fontSize','fontWeight','fontStyle','textDecoration','color','backgroundColor','letterSpacing','wordSpacing','textShadow'].forEach(k=>{const v=rootStyle[k];if(v&&v!=='normal'&&v!=='rgba(0, 0, 0, 0)')base[k]=v});\n line.childNodes.forEach(n=>walk(n,base));\n if(kind==='character')return out;\n const words=[];let current=null,pending=[];\n out.forEach(ch=>{\n  if(/^\\s+$/u.test(ch.textContent)){if(current){words.push(current);current=null}pending.push(ch);return}\n  if(!current){current=document.createElement('span');current.className='unit';pending.forEach(space=>current.appendChild(space));pending=[]}\n  current.appendChild(ch)\n });\n if(current)words.push(current);\n if(pending.length&&words.length)pending.forEach(space=>words[words.length-1].appendChild(space));\n return words.filter(x=>x.textContent.length)\n}",
+      inFrames.toString(), outFrames.toString(),
+      "const graphemeSegmenter=typeof globalThis.Intl?.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;",
+      graphemes.toString(), styledGraphemes.toString(), makeCharacterSpans.toString(),
+      "function split(line,kind){",
+      "if(kind==='line'){const x=line.cloneNode(true);x.className='unit line';return [x]}",
+      "const out=makeCharacterSpans(line);out.forEach(ch=>ch.className='unit');",
+      "if(kind==='character')return out;",
+      " const words=[];let current=null,pending=[];\n out.forEach(ch=>{\n  if(/^\\s+$/u.test(ch.textContent)){if(current){words.push(current);current=null}pending.push(ch);return}\n  if(!current){current=document.createElement('span');current.className='unit';pending.forEach(space=>current.appendChild(space));pending=[]}\n  current.appendChild(ch)\n });\n if(current)words.push(current);\n if(pending.length&&words.length)pending.forEach(space=>words[words.length-1].appendChild(space));\n return words.filter(x=>x.textContent.length)\n}",
       "async function animate(el,fs,ms,t){if(t!==token)return;if(el.animate){try{await el.animate(fs,{duration:ms,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'}).finished}catch(e){}}else await sleep(ms)}",
-      "async function run(){const t=++token,rows=[...root.querySelectorAll('.text-line,div')].filter(x=>x.parentElement===root&&x.textContent.trim());const mode=s.loopMode||'once',kind=s.animateBy||'character',enter=s.entranceEffect||'fade',leave=s.exitEffect||'fade',duration=+(s.unitDuration||500),delay=+(s.unitDelay||120),linePause=+(s.linePause||500),deletePause=+(s.deletePause||1500);",
-      "do{for(let li=0;li<rows.length;li++){if(t!==token)return;status.textContent='Line '+(li+1)+' / '+rows.length;const units=split(rows[li],kind);root.replaceChildren();const shown=[];if(mode!=='delete'){for(let i=0;i<units.length;i++){if(t!==token)return;const u=units[i];if(kind==='line'){u.style.display='block';u.style.width='100%';u.style.whiteSpace='pre-wrap'}else{u.style.display='inline-block';u.style.whiteSpace='pre-wrap'}root.appendChild(u);shown.push(u);if(enter!=='none')await animate(u,frames(enter,false),duration,t);if(i<units.length-1)await sleep(delay)}}else units.forEach(u=>{u.style.display=kind==='line'?'block':'inline-block';root.appendChild(u);shown.push(u)});",
-      "if(mode==='type'){if(li<rows.length-1)await sleep(linePause);continue}if(mode!=='delete')await sleep(deletePause);for(let i=shown.length-1;i>=0;i--){if(t!==token)return;if(leave!=='none')await animate(shown[i],frames(leave,true),duration,t);shown[i].remove();if(i)await sleep(delay)}if(li<rows.length-1)await sleep(linePause)}}while(mode==='loop'&&t===token);if(t===token)status.textContent='Animation finished'}",
+      "async function run(){root.innerHTML=c.html;const t=++token,rows=[...root.children].filter(x=>x.textContent.trim());const mode=s.loopMode||'once',kind=s.animateBy||'character',enter=s.entranceEffect||'fade',leave=s.exitEffect||'fade',duration=+(s.unitDuration||500),delay=+(s.unitDelay||120),linePause=+(s.linePause||500),deletePause=+(s.deletePause||1500);",
+      "if(!rows.length){status.textContent='No text to animate';return}",
+      // Read computed styles while every source line is still attached.
+      "const parts=rows.map(row=>split(row,kind));",
+      "do{for(let li=0;li<rows.length;li++){if(t!==token)return;status.textContent='Line '+(li+1)+' / '+rows.length;const units=parts[li].map(unit=>unit.cloneNode(true));",
+      "if(mode!=='type'||li===0)root.replaceChildren();else root.appendChild(document.createElement('br'));",
+      "const shown=[];if(mode!=='delete'){for(let i=0;i<units.length;i++){if(t!==token)return;const u=units[i];if(kind==='line'){u.style.display='block';u.style.width='100%';u.style.whiteSpace='pre-wrap'}else{u.style.display='inline-block';u.style.whiteSpace='pre-wrap'}root.appendChild(u);shown.push(u);if(enter!=='none')await animate(u,inFrames(enter),duration,t);if(i<units.length-1)await sleep(delay)}}else units.forEach(u=>{u.style.display=kind==='line'?'block':'inline-block';root.appendChild(u);shown.push(u)});",
+      "if(mode==='type'){if(li<rows.length-1)await sleep(linePause);continue}if(mode!=='delete')await sleep(deletePause);for(let i=shown.length-1;i>=0;i--){if(t!==token)return;if(leave!=='none')await animate(shown[i],outFrames(leave),duration,t);shown[i].remove();if(i)await sleep(delay)}if(li<rows.length-1)await sleep(linePause)}}while(mode==='loop'&&t===token);if(t===token)status.textContent='Animation finished'}",
       "play.addEventListener('click',run);stop.addEventListener('click',()=>{token++;status.textContent='Stopped'});",
       "})();"
-    ].join("\\n");
+    ].join("\n");
   }
   htmlBtn.addEventListener("click", () => {
     const data = safeJSON(snapshot());
