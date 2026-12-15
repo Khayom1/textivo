@@ -5,12 +5,15 @@ import test from "node:test";
 
 const source = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
-function loadWorker() {
+function loadWorker({ cacheWriteFails = false, status = 200 } = {}) {
   const listeners = new Map();
   const calls = { fetch: [], cacheMatch: [], cachePut: [] };
   const cache = {
     addAll: async () => {},
-    put: async request => { calls.cachePut.push(request.url); }
+    put: async request => {
+      calls.cachePut.push(request.url);
+      if (cacheWriteFails) throw new Error("Cache write failed");
+    }
   };
   const caches = {
     open: async () => cache,
@@ -25,7 +28,7 @@ function loadWorker() {
     skipWaiting: async () => {},
     addEventListener: (name, listener) => listeners.set(name, listener)
   };
-  const response = { ok: true, clone() { return { ...this }; } };
+  const response = { ok: true, status, clone() { return { ...this }; } };
   const fetch = async request => { calls.fetch.push(request.url); return response; };
   runInNewContext(source, { self, caches, fetch, URL, Response: { error: () => ({ error: true }) } });
   return { listeners, calls };
@@ -74,3 +77,35 @@ test("continues to cache same-origin GET responses inside its registration scope
   assert.deepEqual(worker.calls.fetch, ["https://textivo.test/textivo/data.json"]);
   assert.deepEqual(worker.calls.cachePut, ["https://textivo.test/textivo/data.json"]);
 });
+
+for (const path of ["js/app.js?v=16", "data.json"]) {
+  test(`returns the network response when caching ${path} fails`, async () => {
+    const worker = loadWorker({ cacheWriteFails: true });
+    const url = `https://textivo.test/textivo/${path}`;
+    let responsePromise;
+    worker.listeners.get("fetch")({
+      request: { method: "GET", url },
+      respondWith(promise) { responsePromise = promise; }
+    });
+    const response = await responsePromise;
+    assert.equal(response.ok, true);
+    assert.deepEqual(worker.calls.fetch, [url]);
+    assert.deepEqual(worker.calls.cachePut, [url]);
+  });
+}
+
+for (const path of ["js/app.js?v=16", "data.json"]) {
+  test(`returns partial ${path} without writing it to cache`, async () => {
+    const worker = loadWorker({ status: 206, cacheWriteFails: true });
+    const url = `https://textivo.test/textivo/${path}`;
+    let responsePromise;
+    worker.listeners.get("fetch")({
+      request: { method: "GET", url },
+      respondWith(promise) { responsePromise = promise; }
+    });
+    const response = await responsePromise;
+    assert.equal(response.status, 206);
+    assert.deepEqual(worker.calls.fetch, [url]);
+    assert.deepEqual(worker.calls.cachePut, []);
+  });
+}
