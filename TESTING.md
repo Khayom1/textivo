@@ -105,3 +105,42 @@ Verify that Tajik characters remain readable in PNG exports.
 - Verify that SVG exports preserve text formatting.
 
 - Verify that JSON imports restore text and canvas settings.
+
+
+## Automated regression suite
+
+The quality workflow runs syntax and repository checks, the existing service-worker
+unit tests, all editor/export browser tests, and the real service-worker browser
+suite. It checks out and prints the exact PR head SHA with read-only permissions.
+The standard public Linux runner has a ten-minute job limit; no deployment or
+artifact upload is part of this workflow.
+
+For the same browser version locally (Node.js 22 or newer):
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts --omit=optional playwright@1.66.0
+./node_modules/.bin/playwright install --with-deps chromium
+node --test --test-concurrency=1 tests/*.test.mjs tests/*.browser.cjs
+```
+
+Playwright and playwright-core are pinned to 1.66.0 (Apache-2.0,
+[upstream package](https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright/package.json)).
+The installed CLI selects its versioned Chromium bundle. CHROMIUM_PATH can select
+an existing browser for local debugging, but that is a different runtime from CI.
+
+The service-worker suite serves the unchanged sw.js and real app assets over
+loopback under /textivo/. It exercises native Cache Storage rejection of 200
+responses carrying Vary: *, preservation of response bodies and stale offline
+entries, 206 bypass, both caching policies, origin/path/method boundaries, and
+offline editor reload with local storage. QuotaExceededError is deliberately
+injected into the running worker's Cache.put; the test does not exhaust real
+device storage. No production URL, user project or external API is used.
+
+The final CI step runs the same rejected-write cases against the immutable
+pre-fix worker f5b4635042780052281e06b6a5a9194a14f32d13. It requires four failures
+and two passing normal-cache controls, preserving the raw diagnostic output.
+That expected-red check cannot substitute for the fully passing current suite.
+
+Browser coverage is Chromium, including the existing mobile viewport/touch
+emulation. It does not establish physical Android, WebKit, Firefox, battery or
+performance acceptance. Failed assertions stay visible in the job log.

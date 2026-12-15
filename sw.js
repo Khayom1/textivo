@@ -10,6 +10,17 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await Promise.all(keys.filter(key=>key.startsWith('textivo-')&&key!==CACHE).map(key=>caches.delete(key)));
   await self.clients.claim();
 })()));
+// A failed cache write must not discard a successful network response.
+async function cacheResponse(request,response){
+  if(!response.ok||response.status===206)return;
+  try{
+    const cache=await caches.open(CACHE);
+    await cache.put(request,response.clone());
+  }catch(error){
+    // Cache Storage can reject writes (for example, quota or Vary: *).
+    // Keep serving the network response; existing offline entries stay intact.
+  }
+}
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
@@ -22,7 +33,7 @@ self.addEventListener('fetch',event=>{
     event.respondWith((async()=>{
       try{
         const fresh=await fetch(event.request,{cache:'no-store'});
-        if(fresh.ok){const cache=await caches.open(CACHE);await cache.put(event.request,fresh.clone());}
+        await cacheResponse(event.request,fresh);
         return fresh;
       }catch(error){return (await caches.match(event.request))||Response.error();}
     })());
@@ -32,7 +43,7 @@ self.addEventListener('fetch',event=>{
     const cached=await caches.match(event.request);
     if(cached)return cached;
     const response=await fetch(event.request);
-    if(response.ok){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+    await cacheResponse(event.request,response);
     return response;
   })());
 });
