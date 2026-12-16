@@ -44,23 +44,23 @@
 <hr><div class="heading"><h2 id="selectionTitle">Selection styling</h2><span class="tag" id="selectionTag">STEP 2 · STYLE</span></div>
 <div class="toolbar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button data-cmd="strikeThrough"><s>S</s></button></div>
 <div class="grid2">
-<div><label id="fontLabel">Font family</label><select id="font"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Impact</option><option>Courier New</option><option>Times New Roman</option><option>Trebuchet MS</option><option>monospace</option><option>serif</option></select></div>
-<div><label id="sizeLabel">Font size (px)</label><input id="size" type="number" min="6" max="200" value="32"></div>
-<div><label id="colorLabel">Text color</label><input id="color" type="color" value="#ffffff"></div>
-<div><label id="highlightLabel">Text background (highlight)</label><input id="highlight" type="color" value="#a78bfa">
+<div><label id="fontLabel" for="font">Font family</label><select id="font"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Impact</option><option>Courier New</option><option>Times New Roman</option><option>Trebuchet MS</option><option>monospace</option><option>serif</option></select></div>
+<div><label id="sizeLabel" for="size">Font size (px)</label><input id="size" type="number" min="6" max="200" value="32"></div>
+<div><label id="colorLabel" for="color">Text color</label><input id="color" type="color" value="#ffffff"></div>
+<div><label id="highlightLabel" for="highlight">Text background (highlight)</label><input id="highlight" type="color" value="#a78bfa">
 <label class="checkline compact-check"><input id="transparentHighlight" type="checkbox"><span id="transparentHighlightLabel">No background for selected text</span></label></div>
-<div><label id="spacingLabel">Letter spacing (px)</label><input id="spacing" type="number" min="-10" max="50" value="0"></div>
-<div><label id="wordSpacingLabel">Word spacing (px)</label><input id="wordSpacing" type="number" min="-10" max="100" value="0"></div>
-<div><label id="weightLabel">Font weight</label><select id="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="900">Black</option></select></div>
-<div><label id="alignLabel">Alignment</label><select id="align"><option value="left">Left</option><option value="center" selected>Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div>
+<div><label id="spacingLabel" for="spacing">Letter spacing (px)</label><input id="spacing" type="number" min="-10" max="50" value="0"></div>
+<div><label id="wordSpacingLabel" for="wordSpacing">Word spacing (px)</label><input id="wordSpacing" type="number" min="-10" max="100" value="0"></div>
+<div><label id="weightLabel" for="weight">Font weight</label><select id="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="900">Black</option></select></div>
+<div><label id="alignLabel" for="align">Alignment</label><select id="align"><option value="left">Left</option><option value="center" selected>Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div>
 </div>
 <div class="toolbar actionrow"><button id="applyStyle" class="primary">Apply to selected text</button><button id="clearStyle">Clear style</button><button id="selectAll">Select all</button></div>
 <p class="hint" id="selectionHelp">Your changes affect only the selected characters.</p>
 </section>
 <section class="panel"><div class="heading"><h2 id="canvasTitle">Canvas & background</h2></div>
 <label id="canvasPresetLabel" for="canvasPreset">Canvas format</label><select id="canvasPreset"><option value="16:9">Landscape · 16:9</option><option value="1:1">Square · 1:1</option><option value="9:16">Story · 9:16</option><option value="4:5">Portrait · 4:5</option></select>
-<div class="grid2"><div><label id="bgLabel">Canvas background (all text)</label><input id="canvasBg" type="color" value="#20202b"></div><div><label id="defaultColorLabel">Default text color (unformatted text)</label><input id="defaultColor" type="color" value="#ffffff"></div></div><label class="checkline"><input id="transparentBg" type="checkbox"><span id="transparentBgLabel">No background — transparent canvas</span></label>
-<label id="shadowLabel">Text shadow</label><select id="shadow"><option value="none">None</option><option value="0 3px 8px #000">Soft shadow</option><option value="0 0 12px #a78bfa">Purple glow</option><option value="0 0 15px #00eaff">Neon cyan</option></select></section>
+<div class="grid2"><div><label id="bgLabel" for="canvasBg">Canvas background (all text)</label><input id="canvasBg" type="color" value="#20202b"></div><div><label id="defaultColorLabel" for="defaultColor">Default text color (unformatted text)</label><input id="defaultColor" type="color" value="#ffffff"></div></div><label class="checkline"><input id="transparentBg" type="checkbox"><span id="transparentBgLabel">No background — transparent canvas</span></label>
+<label id="shadowLabel" for="shadow">Text shadow</label><select id="shadow"><option value="none">None</option><option value="0 3px 8px #000">Soft shadow</option><option value="0 0 12px #a78bfa">Purple glow</option><option value="0 0 15px #00eaff">Neon cyan</option></select></section>
 </div>
 <div>
 <section class="panel"><div class="heading"><h2 id="previewTitle">Live design preview</h2><span class="tag" id="previewTag">LIVE PREVIEW</span></div><div class="preview" id="preview"><div id="previewText"></div></div><p class="hint" id="previewHint">Your formatted text appears here.</p>
@@ -68,10 +68,10 @@
 <section class="panel"><div class="heading"><h2 id="animationTitle">Text animation engine</h2><span class="tag">MOTION</span></div>
 
 
-<label id="linePauseLabel">Pause between lines (ms)</label><input id="linePause" type="range" min="0" max="10000" value="500"><div class="hint" id="linePauseValue">500 ms</div>
+<label id="linePauseLabel" for="linePause">Pause between lines (ms)</label><input id="linePause" type="range" min="0" max="10000" value="500"><div class="hint" id="linePauseValue">500 ms</div>
 
-<label id="deletePauseLabel">Pause before exit (ms)</label><input id="deletePause" type="range" min="0" max="10000" value="1500"><div class="hint" id="deletePauseValue">1500 ms</div>
-<label id="modeLabel">Animation mode</label><select id="loopMode"><option value="once">Play once</option><option value="loop">Loop forever</option><option value="type">Typing only</option><option value="delete">Deleting only</option></select>
+<label id="deletePauseLabel" for="deletePause">Pause before exit (ms)</label><input id="deletePause" type="range" min="0" max="10000" value="1500"><div class="hint" id="deletePauseValue">1500 ms</div>
+<label id="modeLabel" for="loopMode">Animation mode</label><select id="loopMode"><option value="once">Play once</option><option value="loop">Loop forever</option><option value="type">Typing only</option><option value="delete">Deleting only</option></select>
 <div class="motion-settings"><div class="motion-intro" id="motionIntro">Choose what moves, how it enters and exits, and how fast each part appears.</div><div class="grid2">
 <div><label id="animateByLabel" for="animateBy">Animate by</label><select id="animateBy"><option value="line">Whole line</option><option value="word">Word by word</option><option value="character">Character by character</option></select></div>
 <div><label id="entranceLabel" for="entranceEffect">Entrance effect</label><select id="entranceEffect"><option value="fade">Fade in</option><option value="rise">Rise up</option><option value="slide-left">Slide from left</option><option value="zoom">Zoom in</option><option value="blur">Blur in</option><option value="pop">Pop</option><option value="none">No effect</option></select></div>

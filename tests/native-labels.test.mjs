@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+// Explicit native label associations survive translation of the visible label text.
+const source = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const pairs = [
+  [
+    "fontLabel",
+    "font"
+  ],
+  [
+    "sizeLabel",
+    "size"
+  ],
+  [
+    "colorLabel",
+    "color"
+  ],
+  [
+    "highlightLabel",
+    "highlight"
+  ],
+  [
+    "spacingLabel",
+    "spacing"
+  ],
+  [
+    "wordSpacingLabel",
+    "wordSpacing"
+  ],
+  [
+    "weightLabel",
+    "weight"
+  ],
+  [
+    "alignLabel",
+    "align"
+  ],
+  [
+    "bgLabel",
+    "canvasBg"
+  ],
+  [
+    "defaultColorLabel",
+    "defaultColor"
+  ],
+  [
+    "shadowLabel",
+    "shadow"
+  ],
+  [
+    "linePauseLabel",
+    "linePause"
+  ],
+  [
+    "deletePauseLabel",
+    "deletePause"
+  ],
+  [
+    "modeLabel",
+    "loopMode"
+  ]
+];
+
+function validateLabel(source,label,id){const opening=source.match(new RegExp('<label\\b[^>]*\\bid="'+label+'"[^>]*>','g'))||[];const controls=source.match(new RegExp('<(?:input|select|textarea|button)\\b[^>]*\\bid="'+id+'"[^>]*>','g'))||[];return opening.length===1&&controls.length===1&&opening[0].includes('for="'+id+'"')}
+
+for (const [label, id] of pairs) {
+  test(`native label ${label} names control ${id}`, () => {
+    assert.ok(validateLabel(source, label, id), `Expected one label and one labelable control connected by for="${id}"`);
+  });
+}
