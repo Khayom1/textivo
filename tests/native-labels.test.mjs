@@ -70,3 +70,14 @@ for (const [label, id] of pairs) {
     assert.ok(validateLabel(source, label, id), `Expected one label and one labelable control connected by for="${id}"`);
   });
 }
+
+test("editor group names the editable lines and describes their instructions", () => {
+  const groups = source.match(/<div\b[^>]*\bid="editor"[^>]*>/g) || [];
+  assert.equal(groups.length, 1);
+  for (const attribute of ['role="group"', 'aria-labelledby="writeLabel"', 'aria-describedby="lineHint"']) {
+    assert.match(groups[0], new RegExp('\\s'+attribute+'(?=\\s|>)'));
+  }
+  for (const id of ["writeLabel", "lineHint"]) {
+    assert.equal((source.match(new RegExp('\\bid="'+id+'"', "g")) || []).length, 1);
+  }
+});
