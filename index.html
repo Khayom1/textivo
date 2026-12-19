@@ -11,7 +11,7 @@
 <section class="hero"><small>PROFESSIONAL TYPOGRAPHY STUDIO</small><h1 id="heroTitle">Your text.<br><span>Your rules.</span></h1><p id="heroSub">Design every character exactly the way you imagine it.</p></section>
 <div class="layout">
 <div>
-<section class="panel">
+<section class="panel" aria-labelledby="workspaceTitle">
 <div class="heading"><h2 id="workspaceTitle">Text workspace</h2><span class="tag" id="workspaceTag">STEP 1 · WRITE</span></div>
 <label id="writeLabel">Add your lines in order</label>
 <div class="template-tools"><div><label id="templatesLabel" for="templateSelect">Start with a template</label><select id="templateSelect"><option value="">Choose a template…</option><option value="quote">Quote card</option><option value="announcement">Announcement</option><option value="study">Study card</option><option value="creator">Creator title</option><option value="minimal">Minimal statement</option></select></div><button id="applyTemplate" type="button">Use template</button></div>
@@ -25,11 +25,11 @@
 <div><label id="findLabel" for="findText">Find text</label><input id="findText" type="search" placeholder="Enter a word or phrase" autocomplete="off"></div>
 <div><label id="replaceLabel" for="replaceText">Replace with</label><input id="replaceText" type="text" placeholder="Replacement text" autocomplete="off"></div>
 </div>
-<div class="toolbar actionrow"><button id="replaceNextBtn" type="button">Replace first</button><button id="replaceAllBtn" type="button" class="primary">Replace all</button></div>
+<div class="toolbar actionrow" role="group" aria-labelledby="searchReplaceTitle"><button id="replaceNextBtn" type="button">Replace first</button><button id="replaceAllBtn" type="button" class="primary">Replace all</button></div>
 <div class="tool-subtitle" id="caseToolsTitle">Change letter case</div>
-<div class="toolbar tool-grid"><button id="upperBtn" type="button">UPPERCASE</button><button id="lowerBtn" type="button">lowercase</button><button id="titleCaseBtn" type="button">Title Case</button></div>
+<div class="toolbar tool-grid" role="group" aria-labelledby="caseToolsTitle"><button id="upperBtn" type="button">UPPERCASE</button><button id="lowerBtn" type="button">lowercase</button><button id="titleCaseBtn" type="button">Title Case</button></div>
 <div class="tool-subtitle" id="cleanupToolsTitle">Clean and organize lines</div>
-<div class="toolbar tool-grid"><button id="trimSpacesBtn" type="button">Normalize spaces</button><button id="removeBlankBtn" type="button">Remove empty lines</button><button id="dedupeLinesBtn" type="button">Remove duplicates</button><button id="sortLinesBtn" type="button">Sort A–Z</button></div>
+<div class="toolbar tool-grid" role="group" aria-labelledby="cleanupToolsTitle"><button id="trimSpacesBtn" type="button">Normalize spaces</button><button id="removeBlankBtn" type="button">Remove empty lines</button><button id="dedupeLinesBtn" type="button">Remove duplicates</button><button id="sortLinesBtn" type="button">Sort A–Z</button></div>
 <p class="hint tool-status" id="textToolsStatus" role="status" aria-live="polite">Ready. Changes can be undone.</p>
 </section>
 <div class="how-to-select" role="note">
@@ -57,15 +57,15 @@
 <div class="toolbar actionrow"><button id="applyStyle" class="primary">Apply to selected text</button><button id="clearStyle">Clear style</button><button id="selectAll">Select all</button></div>
 <p class="hint" id="selectionHelp">Your changes affect only the selected characters.</p>
 </section>
-<section class="panel"><div class="heading"><h2 id="canvasTitle">Canvas & background</h2></div>
+<section class="panel" aria-labelledby="canvasTitle"><div class="heading"><h2 id="canvasTitle">Canvas & background</h2></div>
 <label id="canvasPresetLabel" for="canvasPreset">Canvas format</label><select id="canvasPreset"><option value="16:9">Landscape · 16:9</option><option value="1:1">Square · 1:1</option><option value="9:16">Story · 9:16</option><option value="4:5">Portrait · 4:5</option></select>
 <div class="grid2"><div><label id="bgLabel" for="canvasBg">Canvas background (all text)</label><input id="canvasBg" type="color" value="#20202b"></div><div><label id="defaultColorLabel" for="defaultColor">Default text color (unformatted text)</label><input id="defaultColor" type="color" value="#ffffff"></div></div><label class="checkline"><input id="transparentBg" type="checkbox"><span id="transparentBgLabel">No background — transparent canvas</span></label>
 <label id="shadowLabel" for="shadow">Text shadow</label><select id="shadow"><option value="none">None</option><option value="0 3px 8px #000">Soft shadow</option><option value="0 0 12px #a78bfa">Purple glow</option><option value="0 0 15px #00eaff">Neon cyan</option></select></section>
 </div>
 <div>
-<section class="panel"><div class="heading"><h2 id="previewTitle">Live design preview</h2><span class="tag" id="previewTag">LIVE PREVIEW</span></div><div class="preview" id="preview"><div id="previewText"></div></div><p class="hint" id="previewHint">Your formatted text appears here.</p>
+<section class="panel" aria-labelledby="previewTitle"><div class="heading"><h2 id="previewTitle">Live design preview</h2><span class="tag" id="previewTag">LIVE PREVIEW</span></div><div class="preview" id="preview"><div id="previewText"></div></div><p class="hint" id="previewHint">Your formatted text appears here.</p>
 <div class="toolbar"><button id="undoBtn">↶ Undo</button><button id="redoBtn">↷ Redo</button><button id="resetBtn">Reset</button></div></section>
-<section class="panel"><div class="heading"><h2 id="animationTitle">Text animation engine</h2><span class="tag">MOTION</span></div>
+<section class="panel" aria-labelledby="animationTitle"><div class="heading"><h2 id="animationTitle">Text animation engine</h2><span class="tag">MOTION</span></div>
 
 
 <label id="linePauseLabel" for="linePause">Pause between lines (ms)</label><input id="linePause" type="range" min="0" max="10000" value="500"><div class="hint" id="linePauseValue">500 ms</div>
@@ -82,7 +82,7 @@
 
 
 <div class="animation-screen" id="animationScreen">Textivo</div><p class="hint" id="animationStatus" aria-live="polite">Ready</p><div class="toolbar actionrow"><button id="playBtn" class="primary">▶ Play animation</button><button id="stopBtn">■ Stop</button></div></section>
-<section class="panel"><div class="heading"><h2 id="exportTitle">Export & projects</h2></div><div class="toolbar"><button id="copyBtn">Copy text</button><button id="htmlBtn">Export HTML</button><button id="svgBtn">Export SVG</button><button id="pngBtn">Export PNG</button></div><p class="hint" id="exportHint">Projects are saved locally on this device. No account required.</p></section>
+<section class="panel" aria-labelledby="exportTitle"><div class="heading"><h2 id="exportTitle">Export & projects</h2></div><div class="toolbar"><button id="copyBtn">Copy text</button><button id="htmlBtn">Export HTML</button><button id="svgBtn">Export SVG</button><button id="pngBtn">Export PNG</button></div><p class="hint" id="exportHint">Projects are saved locally on this device. No account required.</p></section>
 </div></div></main>
 <footer>TEXTIVO · <span id="authorLabel">Created by</span> <strong>Khayom Abdurahmonov</strong> · <a href="https://github.com/Khayom1" target="_blank" rel="noopener noreferrer">@Khayom1 on GitHub</a> · Independent project</footer>
 <script src="js/app.js?v=16" defer></script><script>if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js?v=16',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});</script>

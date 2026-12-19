@@ -81,3 +81,31 @@ test("editor group names the editable lines and describes their instructions", (
     assert.equal((source.match(new RegExp('\\bid="'+id+'"', "g")) || []).length, 1);
   }
 });
+
+const panelHeadingIds = ["workspaceTitle","canvasTitle","previewTitle","animationTitle","exportTitle"];
+const toolGroupCases = [["searchReplaceTitle","actionrow","replaceNextBtn"],["caseToolsTitle","tool-grid","upperBtn"],["cleanupToolsTitle","tool-grid","trimSpacesBtn"]];
+
+// Use existing translated heading IDs as accessible names; no duplicate strings.
+function validNamedPanel(html, id) {
+  const opening = new RegExp('<section\\b[^>]*\\baria-labelledby="' + id + '"[^>]*>\\s*<div class="heading"><h2 id="' + id + '">', 'g');
+  return (html.match(opening) || []).length === 1 &&
+    (html.match(new RegExp('\\bid="' + id + '"', 'g')) || []).length === 1;
+}
+
+function validNamedToolGroup(html, id, cls, button) {
+  const opening = new RegExp('<div class="toolbar ' + cls + '" role="group" aria-labelledby="' + id + '"><button id="' + button + '"', 'g');
+  return (html.match(opening) || []).length === 1 &&
+    (html.match(new RegExp('\\bid="' + id + '"', 'g')) || []).length === 1;
+}
+
+for (const id of panelHeadingIds) {
+  test(`panel exposes a named region via ${id}`, () => {
+    assert.ok(validNamedPanel(source, id));
+  });
+}
+
+for (const [id, cls, button] of toolGroupCases) {
+  test(`text action group has a localized name via ${id}`, () => {
+    assert.ok(validNamedToolGroup(source, id, cls, button));
+  });
+}
