@@ -42,7 +42,27 @@
 </ol>
 </div>
 <hr><div class="heading"><h2 id="selectionTitle">Selection styling</h2><span class="tag" id="selectionTag">STEP 2 · STYLE</span></div>
-<div class="toolbar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button data-cmd="strikeThrough"><s>S</s></button></div>
+<div class="toolbar" id="formattingToolbar" role="group" aria-labelledby="selectionTitle"><button type="button" data-cmd="bold" aria-label="B — Bold"><b>B</b></button><button type="button" data-cmd="italic" aria-label="I — Italic"><i>I</i></button><button type="button" data-cmd="underline" aria-label="U — Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" aria-label="S — Strikethrough"><s>S</s></button></div>
+<script id="formatting-a11y">
+(() => {
+  const root = document.documentElement;
+  const toolbar = document.getElementById("formattingToolbar");
+  const labels = {
+    en: {bold: "B — Bold", italic: "I — Italic", underline: "U — Underline", strikeThrough: "S — Strikethrough"},
+    ru: {bold: "B — Полужирный", italic: "I — Курсив", underline: "U — Подчёркивание", strikeThrough: "S — Зачёркивание"},
+    tg: {bold: "B — Ғафс", italic: "I — Моил", underline: "U — Зерхат", strikeThrough: "S — Хат аз миён"}
+  };
+  const sync = () => {
+    const names = Object.hasOwn(labels, root.lang) ? labels[root.lang] : labels.en;
+    for (const button of toolbar.querySelectorAll("button[data-cmd]")) {
+      const name = names[button.dataset.cmd];
+      if (name) button.setAttribute("aria-label", name);
+    }
+  };
+  sync();
+  new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ["lang"]});
+})();
+</script>
 <div class="grid2">
 <div><label id="fontLabel" for="font">Font family</label><select id="font"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Impact</option><option>Courier New</option><option>Times New Roman</option><option>Trebuchet MS</option><option>monospace</option><option>serif</option></select></div>
 <div><label id="sizeLabel" for="size">Font size (px)</label><input id="size" type="number" min="6" max="200" value="32"></div>
