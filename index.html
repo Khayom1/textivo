@@ -6,7 +6,7 @@
 <link rel="icon" href="assets/textivo-icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
-<header><a class="logo">textivo<span>.</span></a><select id="language" aria-label="Language"><option value="en">English</option><option value="ru">Русский</option><option value="tg">Тоҷикӣ</option></select><button id="saveBtn" class="primary">Save project</button></header>
+<header><a class="logo">textivo<span>.</span></a><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="ru" lang="ru">Русский</option><option value="tg" lang="tg">Тоҷикӣ</option></select><button id="saveBtn" class="primary">Save project</button></header>
 <main>
 <section class="hero"><small>PROFESSIONAL TYPOGRAPHY STUDIO</small><h1 id="heroTitle">Your text.<br><span>Your rules.</span></h1><p id="heroSub">Design every character exactly the way you imagine it.</p></section>
 <div class="layout">
@@ -47,13 +47,15 @@
 (() => {
   const root = document.documentElement;
   const toolbar = document.getElementById("formattingToolbar");
+  const language = document.getElementById("language");
   const labels = {
-    en: {bold: "B — Bold", italic: "I — Italic", underline: "U — Underline", strikeThrough: "S — Strikethrough"},
-    ru: {bold: "B — Полужирный", italic: "I — Курсив", underline: "U — Подчёркивание", strikeThrough: "S — Зачёркивание"},
-    tg: {bold: "B — Ғафс", italic: "I — Моил", underline: "U — Зерхат", strikeThrough: "S — Хат аз миён"}
+    en: {language: "Language", bold: "B — Bold", italic: "I — Italic", underline: "U — Underline", strikeThrough: "S — Strikethrough"},
+    ru: {language: "Язык", bold: "B — Полужирный", italic: "I — Курсив", underline: "U — Подчёркивание", strikeThrough: "S — Зачёркивание"},
+    tg: {language: "Забон", bold: "B — Ғафс", italic: "I — Моил", underline: "U — Зерхат", strikeThrough: "S — Хат аз миён"}
   };
   const sync = () => {
     const names = Object.hasOwn(labels, root.lang) ? labels[root.lang] : labels.en;
+    language.setAttribute("aria-label", names.language);
     for (const button of toolbar.querySelectorAll("button[data-cmd]")) {
       const name = names[button.dataset.cmd];
       if (name) button.setAttribute("aria-label", name);
