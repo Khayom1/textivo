@@ -1,9 +1,20 @@
 TEXTIVO — TEXT STUDIO
-INSTALLATION & QUICK START · BUILD 15
+INSTALLATION & QUICK START
 
 WHAT YOU NEED
+- Git (to clone the repository)
 - Python 3
 - A modern browser: Chrome, Firefox, Edge, or Safari
+
+RUN ON LINUX OR MACOS
+From a terminal, run:
+   git clone https://github.com/Khayom1/textivo.git
+   cd textivo
+   python3 -m http.server 8080 --bind 127.0.0.1
+
+Open http://127.0.0.1:8080 in your browser. Keep the terminal open while you
+use Textivo, and press Ctrl+C to stop the server. Node.js is not required
+to open the editor.
 
 RUN ON ANDROID WITH TERMUX
 1. Open Termux.
@@ -37,6 +48,8 @@ Saved work stays in browser storage on this device. Browser cleanup, private bro
 
 FULL MANUAL
 Read GUIDE.md for the full step-by-step user guide and feature explanations.
+For repository and browser checks, see TESTING.md:
+https://github.com/Khayom1/textivo/blob/main/TESTING.md
 
 AUTHOR
 Khayom Abdurahmonov
