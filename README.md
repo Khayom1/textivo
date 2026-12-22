@@ -50,6 +50,12 @@ It focuses on one job: **making text look intentional and expressive without req
 - Animated captions and text sequences
 - Simple greetings, banners, and title screens
 
+### Make a Tajik quote card
+
+1. Type `Ҳар рӯз як қадам.` in one line of the editor.
+2. Set **Canvas format** to **Square · 1:1**. For a dark card, leave **Transparent background** off, set the canvas background to `#20202b`, and set the default text color to `#ffffff`.
+3. In **Export & projects**, choose **Export project JSON** for an editable backup (`textivo-project.json`), then **Export PNG** for a shareable 1080 × 1080 image (`textivo.png`).
+
 ## Feature map
 
 | Studio area | Capabilities |
