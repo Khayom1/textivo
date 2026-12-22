@@ -292,7 +292,7 @@ This is convenient for returning to the same project in the same browser. It is 
 
 ### Export Project JSON
 
-Use Export project JSON in the Export & projects panel to download an editable project backup. The file contains the text composition and supported settings.
+Use **Export project JSON** in the **Export & projects** panel to download `textivo-project.json`, an editable backup of the text composition and supported settings.
 
 ### Import Project JSON
 
@@ -300,6 +300,7 @@ Use Export project JSON in the Export & projects panel to download an editable p
 2. Select a Textivo Project JSON file.
 3. Confirm that you want to replace the current workspace.
 4. Review the imported text and settings.
+5. Press **Save project** if you want this imported workspace to reopen in this browser. Importing alone does not replace the browser’s last saved project.
 
 Imports are limited to 2 MB. Text markup and accepted style properties are sanitized before they are placed in the editor.
 
