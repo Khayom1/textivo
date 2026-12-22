@@ -89,11 +89,15 @@ Using the same samples, add reproducible cases for PNG, SVG and Project JSON. In
 
 ### Execution record
 
-The table above describes expected behavior, not completed browser tests. Record observations separately. Use PASS, FAIL or NOT RUN; include browser/version, device, and reproduction steps for failures.
+The cases above describe expected behavior, not completed browser tests. Record PASS, FAIL, or NOT RUN separately for each environment. Include the tested commit SHA and the actual result.
 
-| Case ID | Browser/device | Observed result | Status |
-| --- | --- | --- | --- |
-| TG-01–TG-06 | Not recorded | Not tested in a browser for this change | NOT RUN |
+- **GitHub Actions:** Link the run for the tested commit and list the checks it ran. A successful syntax or integrity job does not establish browser coverage.
+- **Manual browser or Chromium emulation:** Record the browser version, operating system, and viewport. State whether touch was emulated. Do not report this as a physical-device result.
+- **Physical device:** Record the device model, OS version, and browser version. Mark device-specific checks NOT RUN unless you performed them on that device.
+
+| Case ID | Commit SHA | Evidence type and environment | Observed result | Status |
+| --- | --- | --- | --- | --- |
+| TG-01–TG-06 | Not recorded | Not recorded | No result recorded in this guide | NOT RUN |
 
 ## 5. Report a failure
 
