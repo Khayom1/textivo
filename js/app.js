@@ -297,6 +297,8 @@ $("titleCaseBtn").addEventListener("click",()=>{
   while((node=walker.nextNode())){
    const next=Array.from(node.nodeValue||"").map(character=>{
     if(/[\p{L}\p{N}]/u.test(character)){const result=start?character.toUpperCase():character.toLowerCase();start=false;return result}
+    // Combining marks extend the current letter, even across styling spans.
+    if(/[\p{M}]/u.test(character))return character;
     start=true;return character;
    }).join("");
    if(next!==node.nodeValue){node.nodeValue=next;changed=true}
@@ -316,7 +318,7 @@ $("removeBlankBtn").addEventListener("click",()=>{
 $("dedupeLinesBtn").addEventListener("click",()=>{
  const seen=new Set(),kept=[];let removed=0;
  [...editor.children].forEach(row=>{
-  const key=(row.innerText||row.textContent||"").trim().replace(/\s+/g," ").toLocaleLowerCase();
+  const key=(row.innerText||row.textContent||"").trim().replace(/\s+/g," ").toLocaleLowerCase().normalize("NFC");
   if(!key||seen.has(key)){removed++;return}
   seen.add(key);kept.push(row);
  });
