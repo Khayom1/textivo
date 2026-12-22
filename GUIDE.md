@@ -307,7 +307,9 @@ Imports are limited to 2 MB. Text markup and accepted style properties are sanit
 
 ### Browser storage warning
 
-Browser data can be removed by browser settings, private-browsing sessions, the user, or the operating system. A phone cleanup tool may also clear website data. Keep Project JSON backups for important work.
+Browser data can be removed by browser settings, private-browsing sessions, the user, or the operating system. A phone cleanup tool may also clear website data. Keep Project JSON backups for important work, and export one before closing a private-browsing session.
+
+If **Save project** reports **Could not save project**, keep the page open and choose **Export project JSON**. Check that `textivo-project.json` downloaded before reloading or closing the page. Do not assume the browser kept your latest changes.
 
 ---
 
