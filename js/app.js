@@ -129,6 +129,9 @@ Object.assign(dict.tg,{replaceNextBtn:"Иваз кардани аввал",repla
 Object.assign(dict.en,{textToolsTitle:"Text tools",textToolsStatus:"Ready. Changes can be undone."});
 Object.assign(dict.ru,{textToolsTitle:"Инструменты текста",textToolsStatus:"Готово. Изменения можно отменить."});
 Object.assign(dict.tg,{textToolsTitle:"Асбобҳои матн",textToolsStatus:"Тайёр. Тағйиротро баргардондан мумкин аст."});
+Object.assign(dict.en,{editorLineLabel:"Text line"});
+Object.assign(dict.ru,{editorLineLabel:"Строка текста"});
+Object.assign(dict.tg,{editorLineLabel:"Сатри матн"});
 function t(key){return (dict[$("language").value]||dict.en)[key]||dict.en[key]||key}
 function translate(lang){
  const d=dict[lang]||dict.en;
@@ -143,6 +146,11 @@ function translate(lang){
 }
 $("language").addEventListener("change",e=>translate(e.target.value));
 
+function describeEditorLine(row){
+ row.setAttribute("role","textbox");
+ row.setAttribute("aria-labelledby","editorLineLabel");
+}
+
 function normalizeLines(){
  // The workspace is a stack of independent, full-width editable line cards.
  const existing=[...editor.children];
@@ -153,6 +161,7 @@ function normalizeLines(){
    row.classList.add("text-line");
    row.setAttribute("contenteditable","true");
    row.setAttribute("spellcheck","false");
+   describeEditorLine(row);
  });
 }
 function sanitizeEditorHTML(input){
@@ -394,6 +403,7 @@ function addLine(value="", after=null){
  row.className="text-line";row.contentEditable="true";row.spellcheck=false;
  if(value)row.textContent=value;else row.innerHTML="<br>";
  if(after && after.parentElement===editor)after.after(row);else editor.appendChild(row);
+ describeEditorLine(row);
  row.focus();
  const range=document.createRange();range.selectNodeContents(row);range.collapse(false);
  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
@@ -419,6 +429,7 @@ editor.addEventListener("keydown",event=>{
  if(!current){addLine("");return}
  const next=document.createElement("div");next.className="text-line";next.contentEditable="true";next.spellcheck=false;
  try{const tail=document.createRange();tail.selectNodeContents(current);tail.setStart(range.startContainer,range.startOffset);next.appendChild(tail.extractContents())}catch{}
+ describeEditorLine(next);
  current.after(next);
  const nextRange=document.createRange();nextRange.selectNodeContents(next);nextRange.collapse(true);
  selection.removeAllRanges();selection.addRange(nextRange);savedRange=nextRange.cloneRange();
