@@ -704,26 +704,39 @@ $("svgBtn").addEventListener("click", exportTextivoSVG); $("pngBtn").addEventLis
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   [...node.childNodes].forEach(child=>collect(child,inherited));
  }
+ // Native canvas spacing preserves shaped text runs, including combining marks and emoji.
+ // Older browsers may lack these properties: keep the run intact with supported spacing only.
+ const supportsLetterSpacing="letterSpacing" in ctx,supportsWordSpacing="wordSpacing" in ctx;
+ function setRunTypography(run,fit){
+  ctx.font=run.font.replace(/([0-9.]+)px/,(_,n)=>(Number(n)*fit)+"px");
+  if(supportsLetterSpacing)ctx.letterSpacing=(run.letter*scale*fit)+"px";
+  if(supportsWordSpacing)ctx.wordSpacing=(run.word*scale*fit)+"px";
+ }
+ function measureRun(run,fit){
+  setRunTypography(run,fit);
+  return Math.max(0,ctx.measureText(run.text).width);
+ }
  rows.forEach((row,index)=>{
   const runs=[];collect(row,runs);
   if(!runs.length)return;
   const prepared=runs.map(run=>{
    const st=run.style,px=Math.max(6,parseFloat(st.fontSize)||baseSize/scale)*scale;
    const font=[st.fontStyle&&st.fontStyle!=="normal"?st.fontStyle:"",st.fontWeight||$("weight").value,px+"px",st.fontFamily||$("font").value].filter(Boolean).join(" ");
-   ctx.font=font;
    const letter=parseFloat(st.letterSpacing)||0,word=parseFloat(st.wordSpacing)||0;
-   const spaces=(run.text.match(/\s/g)||[]).length;
-   const width=ctx.measureText(run.text).width+Math.max(0,run.text.length-1)*letter*scale+spaces*word*scale;
-   return {...run,font,width,px,letter,word};
+   return {...run,font,px,letter,word};
   });
-  const total=prepared.reduce((sum,run)=>sum+run.width,0),maxWidth=canvas.width-100*scale;
-  const fit=Math.min(1,maxWidth/Math.max(total,1)),rowWidth=total*fit;
+  const maxWidth=canvas.width-100*scale;
+  const measureRow=fit=>prepared.reduce((sum,run)=>sum+measureRun(run,fit),0);
+  const total=measureRow(1);
+  let fit=Math.min(1,maxWidth/Math.max(total,1)),rowWidth=measureRow(fit);
+  // Font metrics can round after scaling; remeasure the actual fitted typography.
+  if(rowWidth>maxWidth){fit*=maxWidth/rowWidth;rowWidth=measureRow(fit);}
   let x=alignment==="left"||alignment==="justify"?50*scale:alignment==="right"?canvas.width-50*scale-rowWidth:(canvas.width-rowWidth)/2;
   const y=firstY+index*lineHeight;
   prepared.forEach(run=>{
-   const st=run.style,scaledFont=run.font.replace(/([0-9.]+)px/,(_,n)=>(Number(n)*fit)+"px");
-   ctx.font=scaledFont;ctx.textBaseline="middle";ctx.textAlign="left";
-   const width=run.width*fit,px=run.px*fit;
+   const st=run.style;
+   const width=measureRun(run,fit),px=run.px*fit;
+   ctx.textBaseline="middle";ctx.textAlign="left";
    if(st.backgroundColor&&st.backgroundColor!=="rgba(0, 0, 0, 0)"&&st.backgroundColor!=="transparent"){
     ctx.fillStyle=st.backgroundColor;ctx.fillRect(x,y-px*.62,width,px*1.25);
    }
@@ -733,13 +746,7 @@ $("svgBtn").addEventListener("click", exportTextivoSVG); $("pngBtn").addEventLis
    const shadowMatch=shadow.match(/^\s*(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px/i);
    const shadowNumbers=shadowMatch?shadowMatch.slice(1).map(Number):[];
    ctx.shadowColor=shadowColor;ctx.shadowOffsetX=(shadowNumbers[0]||0)*scale*fit;ctx.shadowOffsetY=(shadowNumbers[1]||0)*scale*fit;ctx.shadowBlur=(shadowNumbers[2]||0)*scale*fit;
-   if(run.letter||run.word){
-    let cx=x;for(let i=0;i<run.text.length;i++){
-     const ch=run.text[i];ctx.fillText(ch,cx,y);cx+=ctx.measureText(ch).width;
-     if(i<run.text.length-1)cx+=run.letter*scale*fit;
-     if(/\s/.test(ch))cx+=run.word*scale*fit;
-    }
-   }else ctx.fillText(run.text,x,y);
+   ctx.fillText(run.text,x,y);
    const decoration=st.textDecorationLine||st.textDecoration||"";
    if(/underline|line-through/.test(decoration)){
     ctx.fillStyle=st.color||$("defaultColor").value;ctx.fillRect(x,y+(decoration.includes("underline")?px*.42:0),width,Math.max(1,px*.055));
