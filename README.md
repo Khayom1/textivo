@@ -6,7 +6,7 @@
 
 ### Your words. Your style. Your motion.
 
-**Current release: v16** · **Text-only creative studio**
+**Source version: v16** · **Text-only creative studio**
 
 [![Open repository](https://img.shields.io/badge/OPEN-REPOSITORY-a78bfa?style=for-the-badge&logo=github)](https://github.com/Khayom1/textivo)
 [![Languages](https://img.shields.io/badge/INTERFACE-EN%20%7C%20RU%20%7C%20TG-20202b?style=for-the-badge)](#languages)
@@ -152,6 +152,8 @@ No framework or backend is required for the core editor.
 
 ## Quality checks
 
+The commands below are quick local checks. The [GitHub Actions quality workflow](.github/workflows/quality.yml) also runs the Playwright tests in pinned Chromium.
+
 Requires Node.js 20 or newer:
 
 ```bash
@@ -167,7 +169,7 @@ For hands-on browser checks — including touch selection, animation behavior, a
 
 ## Project status
 
-**Current release: v16.** The repository includes automated syntax and project-integrity checks. Automated checks do not replace manual testing across real browsers and devices. Font rendering, touch selection, and exported-file fidelity may vary by browser.
+**Source version: v16.** The repository includes automated syntax and project-integrity checks. Automated checks do not replace manual testing across real browsers and devices. Font rendering, touch selection, and exported-file fidelity may vary by browser.
 
 A hosted public demo is not currently configured. Run Textivo locally using the instructions above.
 
