@@ -125,14 +125,14 @@ The language setting changes the application interface; it does not automaticall
 
 ## Export formats
 
-| Format | Intended use | Can be re-imported as an editable project? |
+| Button (English interface) | Intended use | Can be re-imported as an editable project? |
 |---|---|---|
-| **Project JSON** | Backup, transfer, and later editing in Textivo | Yes |
-| **HTML** | Portable static text composition | No |
-| **Animated HTML** | Standalone animated typography presentation | No |
-| **SVG** | Scalable vector typography with supported motion | No |
-| **PNG** | Static image for sharing | No |
-| **Plain text** | Reuse the written content elsewhere | Text only |
+| **Export project JSON** | Back up, transfer, and continue editing in Textivo | Yes, via **Import project JSON** |
+| **Export HTML** | Share a portable, static text composition | No |
+| **Export animated HTML** | Share a standalone animated typography presentation | No |
+| **Export SVG** | Share scalable vector typography with supported motion | No |
+| **Export PNG** | Share a static image | No |
+| **Copy text** | Paste the written text elsewhere | No. Pasting restores text only, not styles or settings. |
 
 ## Privacy and local storage
 
