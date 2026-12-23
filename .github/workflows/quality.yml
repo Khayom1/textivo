@@ -13,19 +13,53 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Check out repository
+      - name: Check out the exact source under review
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
+          git rev-parse HEAD
+          node --version
           node --check js/app.js
           node --check sw.js
           node --check scripts/check-project.mjs
+          for file in tests/*.cjs tests/*.mjs; do node --check "$file"; done
       - name: Run repository integrity checks
         run: node scripts/check-project.mjs
       - name: Validate PWA manifest
         run: python -m json.tool manifest.json > /dev/null
+      - name: Install the pinned browser test runtime
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --omit=optional playwright@1.66.0
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Run unit and real Chromium regressions
+        run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.browser.cjs
+      - name: Verify cache regressions fail against the original worker
+        env:
+          TEXTIVO_SW_SOURCE: ${{ runner.temp }}/textivo-sw-before.js
+        run: |
+          git show f5b4635042780052281e06b6a5a9194a14f32d13:sw.js > "$TEXTIVO_SW_SOURCE"
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const {spawnSync} = require('node:child_process');
+          const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap',
+            '--test-name-pattern=Vary:|QuotaExceededError|normal 200', 'tests/service-worker.browser.cjs'],
+            {env: process.env, encoding: 'utf8', timeout: 120_000});
+          const output = (result.stdout || '') + (result.stderr || '');
+          process.stdout.write(output);
+          assert.ifError(result.error);
+          assert.equal(result.status, 1, 'the original cache worker must reproduce the regression');
+          assert.match(output, /^# pass 2$/m, 'both normal-cache controls must still pass');
+          assert.match(output, /^# fail 4$/m, 'only the four rejected-write regressions must fail');
+          assert.match(output, /successful network response must remain readable/);
+          console.log('Original worker: 4 expected failures and 2 passing browser controls.');
+          NODE
