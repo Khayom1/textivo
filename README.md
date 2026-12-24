@@ -1,160 +1,125 @@
 <div align="center">
 
-<img src="assets/textivo-logo.svg" alt="Textivo — Typography Studio" width="100%">
-
 # Textivo
 
-### Your words. Your style. Your motion.
+**Typography, motion and portable text design.**
 
-**Source version: v16** · **Text-only creative studio**
+Turn a phrase into a quote card, a headline into an animated title, or a lesson into a shareable visual — directly in your browser.
 
-[![Open repository](https://img.shields.io/badge/OPEN-REPOSITORY-a78bfa?style=for-the-badge&logo=github)](https://github.com/Khayom1/textivo)
-[![Languages](https://img.shields.io/badge/INTERFACE-EN%20%7C%20RU%20%7C%20TG-20202b?style=for-the-badge)](#languages)
-[![Local first](https://img.shields.io/badge/LOCAL--FIRST-NO%20ACCOUNT-20202b?style=for-the-badge)](#privacy-and-local-storage)
-[![No paid API](https://img.shields.io/badge/PAID%20API-NOT%20REQUIRED-20202b?style=for-the-badge)](#technology)
+**Text-only · Local-first · No account required**
 
-**[User guide](GUIDE.md) · [Installation](INSTALL.txt) · [Testing](TESTING.md) · [Report an issue](https://github.com/Khayom1/textivo/issues)**
+**Source version: v16** (not a published release)
+
+[Quick start](#quick-start) · [Features](#features) · [Export](#export) · [Languages](#languages) · [Testing](#testing)
+
+[User guide](GUIDE.md) · [Installation](INSTALL.txt) · [Report an issue](https://github.com/Khayom1/textivo/issues)
 
 </div>
 
 ---
 
-## Product showcase
+## Make words stand out
 
-The animated product illustration below maps the studio's real feature areas: writing, character-level styling, live preview, motion controls, canvas presets, text utilities, and export workflows.
+Textivo is a focused creative studio built for expressive typography. Compose several lines, style individual words or characters, preview them against a canvas, then add motion or export a static design.
 
-<p align="center">
-  <img src="assets/textivo-showcase.svg" alt="Animated Textivo product showcase: text editor, styling tools, preview, motion engine, canvas presets, text tools and export formats" width="100%">
-</p>
+Use it for social-media headlines, quote cards, announcements, educational cards and animated titles.
 
-<p align="center"><sub>Illustrative interface overview. Exact appearance and animation timing depend on the viewer's SVG support.</sub></p>
+| Write | Style | Animate | Share |
+| --- | --- | --- | --- |
+| Organize text and clean up a composition | Adjust type, color and spacing at selection level | Animate lines, words or characters | Export a portable composition or editable backup |
 
-## What is Textivo?
-
-Textivo is a browser-based typography studio for turning plain words into designed text compositions. Write in separate lines, select a precise word or character, apply visual styling, configure a canvas, preview the result, animate the typography, and export portable files.
-
-It focuses on one job: **making text look intentional and expressive without requiring a complex graphics application.**
-
-- Text-only by design — not a photo editor, video editor, drawing tool, or image generator.
-- Local-first — no account or paid API is required for the core editor.
-- Browser-native — built with HTML, CSS, and vanilla JavaScript.
-- Portable output — export typography as HTML, SVG, PNG, or animated HTML.
-- Multilingual interface — English, Russian, and Tajik.
-
-## What you can create
-
-- Quote cards and short statements
-- Social-media headlines, story text, and title cards
-- Announcements and promotional typography
-- Study notes and educational text cards
-- Animated captions and text sequences
-- Simple greetings, banners, and title screens
-
-## Feature map
-
-| Studio area | Capabilities |
-|---|---|
-| **Text workspace** | Multi-line editing with separate editable line boxes; add and organize lines. |
-| **Text utilities** | Character, word, and line counts; find and replace; uppercase, lowercase, and title case; normalize spaces; remove blank or duplicate lines; sort lines. |
-| **Selection styling** | Select a word, phrase, or character and apply bold, italic, underline, strike-through, font family, font size, text color, highlight, letter spacing, word spacing, weight, and alignment. |
-| **Canvas & background** | Landscape 16:9, Square 1:1, Story 9:16, and Portrait 4:5; background color, transparent canvas, default text color, and text shadow. |
-| **Templates** | Quote card, Announcement, Study card, Creator title, and Minimal statement. |
-| **Live preview** | View the formatted composition while editing. |
-| **Motion Studio** | Animate by whole line, word, or character; configure entrance and exit effects, movement duration, delay, pauses, and playback mode. |
-| **Playback modes** | Play once, loop, typing-only, and deleting-only modes. |
-| **Project workflow** | Save projects locally in the browser; export and import editable Project JSON backups. |
-| **Export** | Copy text; export HTML, SVG, PNG, and animated HTML. |
-
-### Motion effects
-
-Entrance effects include **Fade, Rise, Slide from left, Zoom, Blur, Pop**, and no effect. Exit effects include **Fade, Drop down, Slide right, Zoom, Blur**, and no effect.
-
-Motion can be applied to a complete line, individual words, or individual characters. Timing controls determine how long each part moves and how much delay separates consecutive parts.
+Textivo intentionally stays text-only. It is not a photo editor, illustration tool, video editor or image generator.
 
 ## Quick start
 
-### Requirements
-
-- A modern browser (Chrome, Firefox, Edge, or Safari).
-- Python 3 for the simplest local server.
-- Node.js 20+ only if you want to run the repository's quality checks.
-
-### Run locally
+Install Git and Python 3, then run these commands on Linux or macOS:
 
 ```bash
 git clone https://github.com/Khayom1/textivo.git
 cd textivo
-python -m http.server 8080 --bind 127.0.0.1
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8080** in your browser.
+Open **http://127.0.0.1:8080** in a modern browser. Keep the server running while editing; press Ctrl+C to stop it.
 
-### Android / Termux
+For Android with Termux or further setup, see [Installation](INSTALL.txt). Node.js is only needed for repository checks, not for using the editor. This quickstart uses a local server; no public demo is linked here.
 
-```bash
-pkg update
-pkg install git python
-git clone https://github.com/Khayom1/textivo.git
-cd textivo
-python -m http.server 8080 --bind 127.0.0.1
-```
+### Create your first composition
 
-Keep Termux running and open **http://127.0.0.1:8080** on the same device.
+1. Replace the starter text or choose one of the five starter templates. A template replaces the current text, so back up anything important first.
+2. Write your text, select a phrase, and apply your formatting.
+3. Pick a canvas ratio and check the live preview.
+4. Optionally set up Motion Studio and play the animation.
+5. Save locally, download a **Project JSON** backup, then export the format you want to share.
 
-## Typical workflow
+### Make a Tajik quote card
 
-1. **Write** your composition in separate line boxes.
-2. **Organize** it with find/replace, case conversion, and cleanup tools.
-3. **Select** the exact word, phrase, or character to customize.
-4. **Style** typography with font, size, weight, color, highlight, spacing, and alignment.
-5. **Set the canvas** to the aspect ratio and background you need.
-6. **Preview** the composition and adjust until it looks right.
-7. **Animate** by line, word, or character; tune entrance, exit, and timing.
-8. **Save** locally and export a Project JSON backup when you need to continue elsewhere.
-9. **Export** the final composition in the format required by your workflow.
+1. Type `Ҳар рӯз як қадам.` in one line of the editor.
+2. Set **Canvas format** to **Square · 1:1**. For a dark card, leave **Transparent background** off, set the canvas background to `#20202b`, and the default text color to `#ffffff`.
+3. In **Export & projects**, choose **Export project JSON** for an editable backup (`textivo-project.json`), then **Export PNG** for a shareable 1080 × 1080 image (`textivo.png`).
+
+## Features
+
+| Area | What you can do today |
+| --- | --- |
+| Text workspace | Editable lines, new lines with Enter, undo and redo |
+| Text tools | Character/word/line counts, find and replace, case conversion, space cleanup, empty/duplicate-line removal, A–Z sort |
+| Typography | Bold, italic, underline, strikethrough, font family and size, weight, color, highlight, letter/word spacing, alignment |
+| Canvas | Background and default text color, transparency, shadow and glow, live preview |
+| Starter templates | Quote card, Announcement, Study card, Creator title, Minimal statement |
+| Motion Studio | Animate by line, word or character; choose entry/exit effects, adjust timing, play once, loop, type-only or delete-only |
+| Projects | Save on the current browser, download and import editable Project JSON |
+| Portable output | HTML, animated HTML, SVG and static PNG |
+
+### Canvas presets
+
+| Format | PNG size | Example use |
+| --- | --- | --- |
+| Landscape · 16:9 | 1600 × 900 | Presentation title |
+| Square · 1:1 | 1080 × 1080 | Quote card |
+| Story · 9:16 | 1080 × 1920 | Vertical headline |
+| Portrait · 4:5 | 1080 × 1350 | Feed announcement |
+
+## Export
+
+| Button (English interface) | Best for | Editable in Textivo later? |
+| --- | --- | --- |
+| Export project JSON | Back up the composition and supported settings | Yes, via **Import project JSON** |
+| Export HTML | Portable static web typography | No |
+| Export animated HTML | Standalone browser playback | No |
+| Export SVG | Scalable typography, with supported SVG motion | No |
+| Export PNG | Static image to share | No |
+| Copy text | Reuse the wording without formatting | Text only; no styles or settings |
+
+Preview an exported file in your intended browser or viewer. Fonts, glyph shaping and motion support can differ across environments. SVG and HTML are not guaranteed to look identical on devices with different fonts. Textivo does not currently export an MP4 or GIF animation. For multi-line selection styling, verify that editor rows remain separate; style line by line if needed. Check mixed-script images, particularly when using nonzero spacing.
 
 ## Languages
 
-The interface currently includes:
+The current interface offers three choices:
 
-- 🇬🇧 English
-- 🇷🇺 Russian
-- 🇹🇯 Tajik
+| Language | Status |
+| --- | --- |
+| English · EN | Available |
+| Русский · RU | Available |
+| Тоҷикӣ · TG | Available |
 
-The language setting changes the application interface; it does not automatically translate the text you write.
+Changing the interface language does **not** translate authored text. Text rendering also depends on the device/browser fonts. Broader translation, native input-method and right-to-left script support are roadmap goals rather than a claim of complete current support.
 
-## Export formats
+## Local projects, privacy and recovery
 
-| Format | Intended use | Can be re-imported as an editable project? |
-|---|---|---|
-| **Project JSON** | Backup, transfer, and later editing in Textivo | Yes |
-| **HTML** | Portable static text composition | No |
-| **Animated HTML** | Standalone animated typography presentation | No |
-| **SVG** | Scalable vector typography with supported motion | No |
-| **PNG** | Static image for sharing | No |
-| **Plain text** | Reuse the written content elsewhere | Text only |
+The core editor runs in the browser without an account, backend or paid API. Exports are generated locally; the service worker can cache the app for offline use after a successful initial load in a supported browser.
 
-## Privacy and local storage
+- **Save project** keeps the last saved composition in browser storage, on that browser and origin.
+- **Project JSON** is the portable, editable backup. Keep an independent copy for important work.
+- Importing replaces the active workspace; press **Save project** afterward if you want that version to reopen.
+- Import files must be at most 2,000,000 bytes. Local Save limits the serialized project to 2,000,000 JavaScript string units, and browser storage limits can be lower.
+- Offline caching is not a backup. Clearing site data may permanently remove a locally saved project; restore from a downloaded JSON if available.
 
-- The editor runs in the browser; no account is needed.
-- Core editing does not require a paid API or remote backend.
-- Browser-saved projects remain in local storage on that device.
-- JSON, HTML, SVG, and PNG exports are generated locally.
-- The service worker can cache the application for offline use after its first successful load.
+## Testing
 
-**Keep a backup of important work.** Browser storage can be cleared by browser settings, private-browsing sessions, the operating system, or the user. Export Project JSON to preserve an editable copy.
+The editor is built with HTML, CSS, vanilla JavaScript, DOM Selection, Canvas, SVG, Web Animations and service-worker APIs.
 
-## Technology
-
-HTML5 · CSS3 · Vanilla JavaScript · DOM Selection API · Web Animations API · Canvas · SVG · Web App Manifest · Service Worker · Local Storage.
-
-No framework or backend is required for the core editor.
-
-## Quality checks
-
-The commands below are quick local checks. The [GitHub Actions quality workflow](.github/workflows/quality.yml) also runs the Playwright tests in pinned Chromium.
-
-Requires Node.js 20 or newer:
+For basic repository checks from the root, use Node.js 20+ and Python 3:
 
 ```bash
 node --check js/app.js
@@ -162,35 +127,36 @@ node --check sw.js
 node --test tests/service-worker.test.mjs
 node --check scripts/check-project.mjs
 node scripts/check-project.mjs
-python -m json.tool manifest.json > /dev/null
+python3 -m json.tool manifest.json
 ```
 
-For hands-on browser checks — including touch selection, animation behavior, and export fidelity — see [TESTING.md](TESTING.md).
+The [GitHub Actions quality workflow](.github/workflows/quality.yml) runs regression tests with pinned Playwright Chromium; local browser tests use Node.js 22+. See [TESTING.md](TESTING.md) for the exact install and test commands, service-worker regression details and manual test cases.
 
-## Project status
+**Verified baseline:** [GitHub Actions run 51236016401](https://github.com/Khayom1/textivo/actions/runs/51236016401) passed the quality workflow for commit `d87e593503feb7021fea6ccdb5a8f31f16c74f87`, including unit and real Chromium regression steps.
 
-**Source version: v16.** The repository includes automated syntax and project-integrity checks. Automated checks do not replace manual testing across real browsers and devices. Font rendering, touch selection, and exported-file fidelity may vary by browser.
+Automated Chromium tests are not physical-phone, native screen-reader, native keyboard/input-method or Firefox/Safari acceptance. Font rendering, touch selection, keyboard access and exported-file fidelity need separate checks.
 
-A hosted public demo is not currently configured. Run Textivo locally using the instructions above.
+## Roadmap
 
-## Author
+The goal is a polished typography studio, not a copy of a general design suite.
+
+- Expand interface language coverage, beginning with Spanish, then French, Portuguese, Simplified Chinese, Hindi and Arabic; validate complete translations and native input before release.
+- Improve keyboard and touch access, Unicode shaping, bidirectional text and preview/export consistency.
+- Add original typography templates, reusable type styles and more flexible canvas workflows.
+- Explore multilingual composition checks (missing glyphs, overflow, reading direction) and repeatable multi-format exports while preserving local-first editing.
+
+These are planned directions, not shipped features or release promises.
+
+## Project and contributions
+
+Report reproducible issues with the browser version, device, steps and a synthetic or non-sensitive sample at [GitHub Issues](https://github.com/Khayom1/textivo/issues). Read the [user guide](GUIDE.md) and [test guide](TESTING.md) first when contributing.
+
+**License status:** the reviewed source revision does not contain explicit source redistribution terms. A license and bundled asset permissions must be clarified by the owner before claiming open-source licensing or redistributing the project. Public source visibility does not itself establish reuse permission.
+
+Created by **Khayom Abdurahmonov** · [@Khayom1](https://github.com/Khayom1)
 
 <div align="center">
 
-**Khayom Abdurahmonov**
-
-Creator & Developer · Independent Project
-
-[GitHub: @Khayom1](https://github.com/Khayom1) · [Textivo repository](https://github.com/Khayom1/textivo)
-
-</div>
-
----
-
-<div align="center">
-
-**TEXTIVO — YOUR WORDS. YOUR STYLE. YOUR MOTION.**
-
-A focused studio for expressive typography.
+**Your words. Your style. Your motion.**
 
 </div>
