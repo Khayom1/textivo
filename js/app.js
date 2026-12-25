@@ -23,6 +23,7 @@ en: {
  wordPauseLabel:"Pause after each word (ms)",deletingLabel:"Deleting speed — milliseconds per character",
  deletePauseLabel:"Pause before deleting (ms)",linePauseLabel:"Pause between lines (ms)",
  modeLabel:"Animation mode",exportTitle:"Export & projects",exportHint:"Projects are saved locally on this device.",
+ resetConfirm:"Reset the current text and clear its undo history? Your saved project won’t change unless you save again.",
  authorLabel:"Created by",saveBtn:"Save project",playBtn:"▶ Play animation",stopBtn:"■ Stop",
  copyBtn:"Copy text",htmlBtn:"Export HTML",svgBtn:"Export SVG",pngBtn:"Export PNG",
  writeLabel:'Write each line in its own box',
@@ -60,6 +61,7 @@ ru: {
  wordPauseLabel:"Пауза после слова (мс)",deletingLabel:"Скорость удаления — мс на символ",
  deletePauseLabel:"Пауза перед удалением (мс)",linePauseLabel:"Пауза между строками (мс)",
  modeLabel:"Режим анимации",exportTitle:"Экспорт и проекты",exportHint:"Проекты сохраняются на устройстве.",
+ resetConfirm:"Сбросить текущий текст и очистить историю отмены? Сохранённый проект не изменится, пока вы не сохраните его снова.",
  authorLabel:"Автор",saveBtn:"Сохранить проект",playBtn:"▶ Запустить",stopBtn:"■ Остановить",
  copyBtn:"Копировать текст",htmlBtn:"Экспорт HTML",svgBtn:"Экспорт SVG",pngBtn:"Экспорт PNG",
  writeLabel:'Введите каждую строку в отдельном поле',
@@ -96,6 +98,7 @@ tg: {
  wordPauseLabel:"Таваққуф баъди калима (мс)",deletingLabel:"Суръати поккунӣ — мс барои ҳарф",
  deletePauseLabel:"Таваққуф пеш аз поккунӣ (мс)",linePauseLabel:"Таваққуф байни сатрҳо (мс)",
  modeLabel:"Реҷаи аниматсия",exportTitle:"Экспорт ва лоиҳаҳо",exportHint:"Лоиҳа дар ҳамин дастгоҳ сабт мешавад.",
+ resetConfirm:"Матни ҷорӣ ва таърихи бозгаштро пок мекунед? Лоиҳаи сабтшуда то сабти нав бетағйир мемонад.",
  authorLabel:"Муаллиф",saveBtn:"Сабти лоиҳа",playBtn:"▶ Оғози аниматсия",stopBtn:"■ Қатъ кардан",
  copyBtn:"Нусхабардории матн",htmlBtn:"Экспорти HTML",svgBtn:"Экспорти SVG",pngBtn:"Экспорти PNG",
  writeLabel:'Ҳар сатрро дар майдони алоҳида навис',
@@ -447,7 +450,7 @@ $("redoBtn").addEventListener("click",()=>{
  if(!redoStack.length)return;undoStack.push(editor.innerHTML);editor.innerHTML=redoStack.pop();normalizeLines();lastRememberedHTML=editor.innerHTML;updatePreview();
 });
 $("resetBtn").addEventListener("click",()=>{
- if(confirm("Reset text?")){editor.innerHTML='<div class="text-line" contenteditable="true" spellcheck="false">Create something amazing.</div>';normalizeLines();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;updatePreview()}
+ if(confirm(t("resetConfirm"))){editor.innerHTML='<div class="text-line" contenteditable="true" spellcheck="false">Create something amazing.</div>';normalizeLines();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;updatePreview()}
 });
 
 $("saveBtn").addEventListener("click",()=>{
