@@ -138,8 +138,15 @@ async function standalone(t, page, button, filename, contentType) {
   return offline;
 }
 
-test('standalone animated HTML types the same graphemes and replays both lines after Stop', async t => {
+const playerLocales = [
+  ['en','Textivo — Animated Export','Play animation','Stop','Ready','Line','Stopped','Animation finished','No text to animate'],
+  ['ru','Textivo — Экспорт анимации','Воспроизвести анимацию','Остановить','Готово','Строка','Остановлено','Анимация завершена','Нет текста для анимации'],
+  ['tg','Textivo — Экспорти аниматсия','Аниматсияро оғоз кунед','Қатъ кунед','Омода','Сатр','Қатъ шуд','Аниматсия анҷом ёфт','Матне барои аниматсия нест']
+];
+for (const [lang,title,play,stop,ready,line,stopped,finished,empty] of playerLocales) {
+test(`standalone animated HTML uses ${lang} controls and replays both lines after Stop`, async t => {
   const page = await openEditor(t);
+  await page.selectOption('#language', lang);
   const lines = ['ҒӢ', 'И\u0304🇹🇯'];
   await page.fill('#editor .text-line', lines[0]);
   await page.tap('#addLine');
@@ -157,15 +164,27 @@ test('standalone animated HTML types the same graphemes and replays both lines a
   });
   const offline = await standalone(t, page, '#portableHtmlBtn', 'animated.html', 'text/html');
   assert.deepEqual(await offline.locator('#stage > .text-line').allTextContents(), lines);
-  await offline.tap('#play');
-  await offline.tap('#stop');
-  assert.equal(await offline.textContent('#status'), 'Stopped');
-  await offline.tap('#play');
-  await offline.waitForFunction(() => document.getElementById('status').textContent === 'Animation finished', null, {timeout: 5000});
+  assert.equal(await offline.locator('html').getAttribute('lang'),lang);
+  assert.equal(await offline.title(),title);
+  assert.equal(await offline.getByRole('button',{name:play,exact:true}).count(),1);
+  assert.equal(await offline.getByRole('button',{name:stop,exact:true}).count(),1);
+  assert.ok((await offline.getByRole('status').textContent()).startsWith(ready));
+  await offline.getByRole('button',{name:play,exact:true}).click();
+  assert.ok((await offline.getByRole('status').textContent()).startsWith(line+' '));
+  await offline.getByRole('button',{name:stop,exact:true}).click();
+  assert.equal(await offline.textContent('#status'),stopped);
+  await offline.getByRole('button',{name:play,exact:true}).click();
+  await offline.waitForFunction(expected => document.getElementById('status').textContent === expected, finished, {timeout: 5000});
   const units = offline.locator('#stage > .unit');
   assert.deepEqual(await units.allTextContents(), ['Ғ', 'Ӣ', 'И\u0304', '🇹🇯']);
   assert.equal(await units.nth(2).evaluate(el => getComputedStyle(el).fontWeight), '700');
+  const rows=page.locator('#editor .text-line');
+  for (const row of await rows.all()) await row.fill('');
+  const blank = await standalone(t,page,'#portableHtmlBtn','empty.html','text/html');
+  await blank.getByRole('button',{name:play,exact:true}).click();
+  assert.equal(await blank.getByRole('status').textContent(),empty);
 });
+}
 
 test('HTML, SVG and PNG use preview typography and color instead of editor styles', async t => {
   const page = await openEditor(t);

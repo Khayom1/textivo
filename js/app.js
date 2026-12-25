@@ -1058,10 +1058,17 @@ $("animationStatus").textContent=t("ready");
     alert(t("importDone"));
   });
 
-  function portableRuntime(){
+  const portableMessages = {
+    en: {title:"Textivo — Animated Export",play:"Play animation",stop:"Stop",ready:"Ready — this file works independently of Textivo.",line:"Line",finished:"Animation finished",stopped:"Stopped",empty:"No text to animate"},
+    ru: {title:"Textivo — Экспорт анимации",play:"Воспроизвести анимацию",stop:"Остановить",ready:"Готово — этот файл работает независимо от Textivo.",line:"Строка",finished:"Анимация завершена",stopped:"Остановлено",empty:"Нет текста для анимации"},
+    tg: {title:"Textivo — Экспорти аниматсия",play:"Аниматсияро оғоз кунед",stop:"Қатъ кунед",ready:"Омода — ин файл мустақилона аз Textivo кор мекунад.",line:"Сатр",finished:"Аниматсия анҷом ёфт",stopped:"Қатъ шуд",empty:"Матне барои аниматсия нест"}
+  };
+  const portableText = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function portableRuntime(messages){
     return [
       "(function(){",
       "const data=JSON.parse(document.getElementById('textivo-data').textContent);",
+      "const messages="+safeJSON(messages)+";",
       "const root=document.getElementById('stage'),play=document.getElementById('play'),stop=document.getElementById('stop'),status=document.getElementById('status');",
       "const c=data.content,s=data.settings||{}; root.innerHTML=c.html;",
       "root.style.background=c.transparentBackground?'transparent':c.background;",
@@ -1078,22 +1085,25 @@ $("animationStatus").textContent=t("ready");
       " const words=[];let current=null,pending=[];\n out.forEach(ch=>{\n  if(/^\\s+$/u.test(ch.textContent)){if(current){words.push(current);current=null}pending.push(ch);return}\n  if(!current){current=document.createElement('span');current.className='unit';pending.forEach(space=>current.appendChild(space));pending=[]}\n  current.appendChild(ch)\n });\n if(current)words.push(current);\n if(pending.length&&words.length)pending.forEach(space=>words[words.length-1].appendChild(space));\n return words.filter(x=>x.textContent.length)\n}",
       "async function animate(el,fs,ms,t){if(t!==token)return;if(el.animate){try{await el.animate(fs,{duration:ms,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'}).finished}catch(e){}}else await sleep(ms)}",
       "async function run(){root.innerHTML=c.html;const t=++token,rows=[...root.children].filter(x=>x.textContent.trim());const mode=s.loopMode||'once',kind=s.animateBy||'character',enter=s.entranceEffect||'fade',leave=s.exitEffect||'fade',duration=+(s.unitDuration||500),delay=+(s.unitDelay||120),linePause=+(s.linePause||500),deletePause=+(s.deletePause||1500);",
-      "if(!rows.length){status.textContent='No text to animate';return}",
+      "if(!rows.length){status.textContent=messages.empty;return}",
       // Read computed styles while every source line is still attached.
       "const parts=rows.map(row=>split(row,kind));",
-      "do{for(let li=0;li<rows.length;li++){if(t!==token)return;status.textContent='Line '+(li+1)+' / '+rows.length;const units=parts[li].map(unit=>unit.cloneNode(true));",
+      "do{for(let li=0;li<rows.length;li++){if(t!==token)return;status.textContent=messages.line+' '+(li+1)+' / '+rows.length;const units=parts[li].map(unit=>unit.cloneNode(true));",
       "if(mode!=='type'||li===0)root.replaceChildren();else root.appendChild(document.createElement('br'));",
       "const shown=[];if(mode!=='delete'){for(let i=0;i<units.length;i++){if(t!==token)return;const u=units[i];if(kind==='line'){u.style.display='block';u.style.width='100%';u.style.whiteSpace='pre-wrap'}else{u.style.display='inline-block';u.style.whiteSpace='pre-wrap'}root.appendChild(u);shown.push(u);if(enter!=='none')await animate(u,inFrames(enter),duration,t);if(i<units.length-1)await sleep(delay)}}else units.forEach(u=>{u.style.display=kind==='line'?'block':'inline-block';root.appendChild(u);shown.push(u)});",
-      "if(mode==='type'){if(li<rows.length-1)await sleep(linePause);continue}if(mode!=='delete')await sleep(deletePause);for(let i=shown.length-1;i>=0;i--){if(t!==token)return;if(leave!=='none')await animate(shown[i],outFrames(leave),duration,t);shown[i].remove();if(i)await sleep(delay)}if(li<rows.length-1)await sleep(linePause)}}while(mode==='loop'&&t===token);if(t===token)status.textContent='Animation finished'}",
-      "play.addEventListener('click',run);stop.addEventListener('click',()=>{token++;status.textContent='Stopped'});",
+      "if(mode==='type'){if(li<rows.length-1)await sleep(linePause);continue}if(mode!=='delete')await sleep(deletePause);for(let i=shown.length-1;i>=0;i--){if(t!==token)return;if(leave!=='none')await animate(shown[i],outFrames(leave),duration,t);shown[i].remove();if(i)await sleep(delay)}if(li<rows.length-1)await sleep(linePause)}}while(mode==='loop'&&t===token);if(t===token)status.textContent=messages.finished}",
+      "play.addEventListener('click',run);stop.addEventListener('click',()=>{token++;status.textContent=messages.stopped});",
       "})();"
     ].join("\n");
   }
   htmlBtn.addEventListener("click", () => {
-    const data = safeJSON(snapshot());
+    const project = snapshot();
+    const language = Object.hasOwn(portableMessages, project.language) ? project.language : "en";
+    const messages = portableMessages[language];
+    const data = safeJSON(project);
     const css = "html,body{margin:0;min-height:100%;background:#09090f;color:#fff;font-family:Arial,sans-serif}body{padding:24px;box-sizing:border-box}.bar{display:flex;gap:10px;flex-wrap:wrap;margin:0 auto 18px;max-width:1100px}.bar button{background:#a78bfa;color:#160f22;border:0;border-radius:9px;padding:11px 16px;font-weight:700}#stage{box-sizing:border-box;max-width:1100px;min-height:260px;margin:auto;padding:30px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;text-align:center}#stage .text-line{display:block;white-space:pre-wrap;min-height:1em}#stage .unit{vertical-align:baseline}.status{max-width:1100px;margin:12px auto;color:#aaa;font:13px Arial}";
-    const runtime = portableRuntime().replace(/<\/script/gi, "<\\\\/script");
-    const doc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Textivo — Animated Export</title><style>'+css+'</style></head><body><div class="bar"><button id="play">▶ Play animation</button><button id="stop">■ Stop</button></div><div id="stage"></div><div class="status" id="status">Ready — this file works independently of Textivo.</div><script type="application/json" id="textivo-data">'+data+'</script><script>'+runtime+'</script></body></html>';
+    const runtime = portableRuntime(messages).replace(/<\/script/gi, "<\\\\/script");
+    const doc = '<!doctype html><html lang="'+language+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+portableText(messages.title)+'</title><style>'+css+'</style></head><body><div class="bar"><button id="play" aria-label="'+portableText(messages.play)+'">▶ '+portableText(messages.play)+'</button><button id="stop" aria-label="'+portableText(messages.stop)+'">■ '+portableText(messages.stop)+'</button></div><div id="stage"></div><div class="status" id="status" role="status">'+portableText(messages.ready)+'</div><script type="application/json" id="textivo-data">'+data+'</script><script>'+runtime+'</script></body></html>';
     saveFile("textivo-animated.html", doc, "text/html");
   });
 })();
