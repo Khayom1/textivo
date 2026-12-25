@@ -8,7 +8,7 @@ Turn a phrase into a quote card, a headline into an animated title, or a lesson 
 
 **Text-only · Local-first · No account required**
 
-**Source version: v16** (not a published release)
+**Source version: v17** (not a published release)
 
 [Quick start](#quick-start) · [Features](#features) · [Export](#export) · [Languages](#languages) · [Testing](#testing)
 
@@ -95,15 +95,16 @@ Preview an exported file in your intended browser or viewer. Fonts, glyph shapin
 
 ## Languages
 
-The current interface offers three choices:
+The current interface offers four choices:
 
 | Language | Status |
 | --- | --- |
 | English · EN | Available |
 | Русский · RU | Available |
 | Тоҷикӣ · TG | Available |
+| Español · ES | Available |
 
-Changing the interface language does **not** translate authored text. Text rendering also depends on the device/browser fonts. Broader translation, native input-method and right-to-left script support are roadmap goals rather than a claim of complete current support.
+Changing the interface language does **not** translate authored text. Save or export an editable Project JSON to retain the selected language with the composition. Missing or unsupported interface-language values fall back to English. Static and animated HTML include localized titles; the animated player also includes localized controls and status messages. Text rendering also depends on the device/browser fonts. Broader translation, native input-method and right-to-left script support are roadmap goals rather than a claim of complete current support.
 
 ## Local projects, privacy and recovery
 
@@ -134,13 +135,15 @@ The [GitHub Actions quality workflow](.github/workflows/quality.yml) runs regres
 
 **Verified baseline:** [GitHub Actions run 51236016401](https://github.com/Khayom1/textivo/actions/runs/51236016401) passed the quality workflow for commit `d87e593503feb7021fea6ccdb5a8f31f16c74f87`, including unit and real Chromium regression steps.
 
+**Four-language regression evidence:** [GitHub Actions run 51862756070](https://github.com/Khayom1/textivo/actions/runs/51862756070) passed the quality workflow for the v17 localization code at commit `e751548e02f3728f308186025403389d2f245726`, including unit and real Chromium regression steps. This covers the automated browser suite, not physical devices, native input methods or assistive technologies.
+
 Automated Chromium tests are not physical-phone, native screen-reader, native keyboard/input-method or Firefox/Safari acceptance. Font rendering, touch selection, keyboard access and exported-file fidelity need separate checks.
 
 ## Roadmap
 
 The goal is a polished typography studio, not a copy of a general design suite.
 
-- Expand interface language coverage, beginning with Spanish, then French, Portuguese, Simplified Chinese, Hindi and Arabic; validate complete translations and native input before release.
+- Expand interface language coverage with French, Portuguese, Simplified Chinese, Hindi and Arabic; validate native input, fonts and bidirectional rendering before broader support claims.
 - Improve keyboard and touch access, Unicode shaping, bidirectional text and preview/export consistency.
 - Add original typography templates, reusable type styles and more flexible canvas workflows.
 - Explore multilingual composition checks (missing glyphs, overflow, reading direction) and repeatable multi-format exports while preserving local-first editing.
