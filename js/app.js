@@ -288,16 +288,25 @@ function replaceText(all){
  const find=$("findText").value;
  if(!find){setTextToolStatus(t("searchMissing"));$("findText").focus();return}
  const replacement=$("replaceText").value;
- let count=0;
+ let matched=false,changed=0;
  const flags=all?"giu":"iu";
  const patternSource=escapeRegExp(find);
  for(const node of editorTextNodes()){
-  if(!all&&count>0)break;
+  if(!all&&matched)break;
   const pattern=new RegExp(patternSource,flags);
-  node.nodeValue=(node.nodeValue||"").replace(pattern,match=>{count++;return replacement});
+  const value=node.nodeValue||"";
+  const next=value.replace(pattern,match=>{
+   matched=true;
+   if(match!==replacement)changed++;
+   return replacement;
+  });
+  if(next!==value)node.nodeValue=next;
  }
- if(count){remember();updatePreview();setTextToolStatus(all?t("replacedMany").replace("{count}",String(count)):t("replacedOne"))}
- else setTextToolStatus(t("notFound"));
+ if(changed){
+  remember();
+  updatePreview();
+  setTextToolStatus(changed===1?t("replacedOne"):t("replacedMany").replace("{count}",String(changed)));
+ }else setTextToolStatus(t(matched?"noChange":"notFound"));
 }
 $("replaceNextBtn").addEventListener("click",()=>replaceText(false));
 $("replaceAllBtn").addEventListener("click",()=>replaceText(true));
