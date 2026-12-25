@@ -23,7 +23,7 @@ assert.equal(manifest.short_name, "Textivo", "PWA short name must be Textivo");
 assert.match(manifest.name, /Typography/);
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.some(icon => icon.src === "assets/textivo-icon.svg"), "Manifest must declare the app icon");
 assert.ok(html.includes('assets/textivo-icon.svg'), "HTML must declare the favicon");
-assert.match(sw, /textivo-v16/, "Service worker cache must use the current version");
+assert.match(sw, /textivo-v17/, "Service worker cache must use the current version");
 assert.match(sw, /assets\/textivo-icon\.svg/, "Service worker must cache the app icon");
 assert.match(js, /Author: Khayom Abdurahmonov/, "Application source must identify its author");
 assert.match(js, /GitHub: https:\/\/github\.com\/Khayom1/, "Application source must link the author GitHub account");
