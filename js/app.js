@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const editor = $("editor");
 const animationScreen = $("animationScreen");
 let savedRange = null, undoStack = [], redoStack = [], animationToken = 0;
-window.TEXTIVO_BUILD = "v16";
+window.TEXTIVO_BUILD = "v17";
 
 const dict = {
 en: {
@@ -144,11 +144,389 @@ Object.assign(dict.tg,{
  importInvalid:"Лоиҳаи Textivo кушода нашуд. Файли JSON-ро санҷед. Лоиҳаи ҷорӣ тағйир наёфт.",
  importLarge:"Андозаи файли лоиҳа аз 2 МБ зиёд аст.",importDone:"Лоиҳа ворид шуд."
 });
-function t(key){return (dict[$("language").value]||dict.en)[key]||dict.en[key]||key}
+// Spanish is staged until the complete studio UI and export flows are reviewed.
+dict.es = {
+  "workspaceTitle": "Espacio de trabajo de texto",
+  "writeLabel": "Escribe cada línea en su propio campo",
+  "addLine": "＋ Añadir una línea",
+  "transparentBgLabel": "Sin fondo: lienzo transparente",
+  "lineHint": "Cada campo contiene una línea. Pulsa Intro para añadir la siguiente.",
+  "selectHint": "Selecciona una palabra o letra y aplica estilos solo a esa selección.",
+  "selectionTitle": "Estilo de la selección",
+  "fontLabel": "Familia tipográfica",
+  "sizeLabel": "Tamaño de letra (px)",
+  "colorLabel": "Color del texto",
+  "highlightLabel": "Fondo del texto (resaltado)",
+  "spacingLabel": "Espaciado entre letras (px)",
+  "wordSpacingLabel": "Espaciado entre palabras (px)",
+  "weightLabel": "Grosor de la letra",
+  "alignLabel": "Alineación",
+  "applyStyle": "Aplicar al texto seleccionado",
+  "clearStyle": "Quitar estilo",
+  "selectAll": "Seleccionar todo",
+  "selectionHelp": "Los cambios solo afectan a los caracteres seleccionados.",
+  "canvasTitle": "Lienzo y fondo",
+  "bgLabel": "Fondo del lienzo (todo el texto)",
+  "defaultColorLabel": "Color de texto predeterminado (sin formato)",
+  "shadowLabel": "Sombra del texto",
+  "previewTitle": "Vista previa en directo",
+  "previewHint": "Aquí aparece el texto con formato.",
+  "animationTitle": "Motor de animación de texto",
+  "typingLabel": "Velocidad de escritura (ms por carácter)",
+  "wordPauseLabel": "Pausa después de cada palabra (ms)",
+  "deletingLabel": "Velocidad de borrado (ms por carácter)",
+  "deletePauseLabel": "Pausa antes de borrar (ms)",
+  "linePauseLabel": "Pausa entre líneas (ms)",
+  "modeLabel": "Modo de animación",
+  "exportTitle": "Exportación y proyectos",
+  "exportHint": "Los proyectos se guardan localmente en este dispositivo.",
+  "authorLabel": "Creado por",
+  "saveBtn": "Guardar proyecto",
+  "playBtn": "▶ Reproducir animación",
+  "stopBtn": "■ Detener",
+  "copyBtn": "Copiar texto",
+  "htmlBtn": "Exportar HTML",
+  "svgBtn": "Exportar SVG",
+  "pngBtn": "Exportar PNG",
+  "selectGuideTitle": "Aplica estilo a cualquier palabra o letra",
+  "selectGuide1": "Mantén pulsada una palabra o letra en el texto de arriba.",
+  "selectGuide2": "Arrastra los controles para seleccionar exactamente lo que quieras.",
+  "selectGuide3": "Elige la fuente, el tamaño y los colores a continuación.",
+  "selectGuide4": "Pulsa «Aplicar al texto seleccionado».",
+  "transparentHighlightLabel": "Sin fondo para el texto seleccionado",
+  "workspaceTag": "PASO 1 · ESCRIBIR",
+  "selectionTag": "PASO 2 · DISEÑAR",
+  "previewTag": "VISTA PREVIA EN DIRECTO",
+  "ready": "Listo",
+  "playing": "Reproduciendo línea",
+  "finished": "Animación finalizada",
+  "motionIntro": "Elige qué se mueve, cómo entra y sale y a qué velocidad aparece cada parte.",
+  "animateByLabel": "Animar por",
+  "entranceLabel": "Efecto de entrada",
+  "exitLabel": "Efecto de salida",
+  "unitDurationLabel": "Duración del movimiento (ms)",
+  "unitDelayLabel": "Pausa entre partes (ms)",
+  "animateLine": "Línea completa",
+  "animateWord": "Palabra por palabra",
+  "animateCharacter": "Carácter por carácter",
+  "effectFadeIn": "Aparición gradual",
+  "effectRise": "Subir desde abajo",
+  "effectSlideLeft": "Deslizar desde la izquierda",
+  "effectZoomIn": "Acercar",
+  "effectBlurIn": "Aparecer desde el desenfoque",
+  "effectPop": "Rebote",
+  "effectNone": "Sin efecto",
+  "effectFadeOut": "Desaparición gradual",
+  "effectDrop": "Caer hacia abajo",
+  "effectSlideRight": "Deslizar hacia la derecha",
+  "effectZoomOut": "Alejar",
+  "effectBlurOut": "Desaparecer con desenfoque",
+  "templatesLabel": "Empezar con una plantilla",
+  "applyTemplate": "Usar plantilla",
+  "templatePlaceholder": "Elige una plantilla…",
+  "templateQuote": "Tarjeta de cita",
+  "templateAnnouncement": "Anuncio",
+  "templateStudy": "Tarjeta de estudio",
+  "templateCreator": "Título creativo",
+  "templateMinimal": "Mensaje minimalista",
+  "canvasPresetLabel": "Formato del lienzo",
+  "textToolsIntro": "Limpia, busca, reemplaza y organiza palabras sin salir de tu estudio.",
+  "searchReplaceTitle": "Buscar y reemplazar",
+  "findLabel": "Buscar texto",
+  "replaceLabel": "Reemplazar por",
+  "findPlaceholder": "Escribe una palabra o frase",
+  "replacePlaceholder": "Texto de reemplazo",
+  "replaceNext": "Reemplazar primera coincidencia",
+  "replaceAll": "Reemplazar todo",
+  "caseToolsTitle": "Cambiar mayúsculas y minúsculas",
+  "upperLabel": "MAYÚSCULAS",
+  "lowerLabel": "minúsculas",
+  "titleCaseLabel": "Iniciales En Mayúscula",
+  "cleanupToolsTitle": "Limpiar y organizar líneas",
+  "trimSpaces": "Normalizar espacios",
+  "removeBlank": "Eliminar líneas vacías",
+  "dedupeLines": "Eliminar duplicados",
+  "sortLines": "Ordenar A–Z",
+  "readyTools": "Listo. Puedes deshacer los cambios.",
+  "statsLabel": "Caracteres: {chars} · Palabras: {words} · Líneas: {lines}",
+  "searchMissing": "Escribe el texto que quieres buscar.",
+  "notFound": "No se encontraron coincidencias.",
+  "replacedOne": "Se reemplazó una coincidencia.",
+  "replacedMany": "Coincidencias reemplazadas: {count}.",
+  "noChange": "No fue necesario hacer cambios.",
+  "changedText": "Texto actualizado. Usa Deshacer para revertir el cambio.",
+  "removedBlank": "Líneas vacías eliminadas: {count}.",
+  "removedDuplicates": "Líneas duplicadas eliminadas: {count}.",
+  "sortedLines": "Líneas ordenadas de A a Z.",
+  "spacesCleaned": "Se eliminaron los espacios sobrantes.",
+  "replaceNextBtn": "Reemplazar primera coincidencia",
+  "replaceAllBtn": "Reemplazar todo",
+  "upperBtn": "MAYÚSCULAS",
+  "lowerBtn": "minúsculas",
+  "titleCaseBtn": "Iniciales En Mayúscula",
+  "trimSpacesBtn": "Normalizar espacios",
+  "removeBlankBtn": "Eliminar líneas vacías",
+  "dedupeLinesBtn": "Eliminar duplicados",
+  "sortLinesBtn": "Ordenar A–Z",
+  "textToolsTitle": "Herramientas de texto",
+  "textToolsStatus": "Listo. Puedes deshacer los cambios.",
+  "projectImportBtn": "Importar proyecto JSON",
+  "importConfirm": "¿Reemplazar el espacio de trabajo actual por este proyecto?",
+  "importInvalid": "No se pudo abrir el proyecto de Textivo. Comprueba el archivo JSON. Tu proyecto actual no ha cambiado.",
+  "importLarge": "El archivo del proyecto supera el límite de 2 MB.",
+  "importDone": "Proyecto importado."
+};
+Object.assign(dict.en, {
+  "heroEyebrow": "PROFESSIONAL TYPOGRAPHY STUDIO",
+  "heroLead": "Your text.",
+  "heroTail": "Your rules.",
+  "heroSub": "Design every character exactly the way you imagine it.",
+  "languageLabel": "Language",
+  "documentTitle": "Textivo — Typography Studio",
+  "quickEditTag": "QUICK EDIT",
+  "motionTag": "MOTION",
+  "undoBtn": "↶ Undo",
+  "redoBtn": "↷ Redo",
+  "resetBtn": "Reset",
+  "styleBold": "Bold",
+  "styleItalic": "Italic",
+  "styleUnderline": "Underline",
+  "styleStrike": "Strikethrough",
+  "weightRegular": "Regular",
+  "weightMedium": "Medium",
+  "weightSemiBold": "Semi-bold",
+  "weightBold": "Bold",
+  "weightBlack": "Black",
+  "alignLeft": "Left",
+  "alignCenter": "Center",
+  "alignRight": "Right",
+  "alignJustify": "Justify",
+  "presetLandscape": "Landscape · 16:9",
+  "presetSquare": "Square · 1:1",
+  "presetStory": "Story · 9:16",
+  "presetPortrait": "Portrait · 4:5",
+  "shadowNone": "None",
+  "shadowSoft": "Soft shadow",
+  "shadowPurple": "Purple glow",
+  "shadowCyan": "Neon cyan",
+  "loopOnce": "Play once",
+  "loopForever": "Loop forever",
+  "loopType": "Typing only",
+  "loopDelete": "Deleting only",
+  "githubLabel": "@Khayom1 on GitHub",
+  "independentLabel": "Independent project",
+  "templateMissing": "Choose a template first.",
+  "selectWordFirst": "Select a word or letter in the text editor first.",
+  "styleFailed": "Could not apply the style to this selection.",
+  "selectTextFirst": "Select text first.",
+  "resetConfirm": "Reset text?",
+  "saveLarge": "Project exceeds the 2 MB local-storage limit.",
+  "saveDone": "Saved ✓",
+  "saveFailed": "Could not save project: {reason}",
+  "copied": "Copied.",
+  "clipboardFailed": "Clipboard access is not available. Select and copy the text manually.",
+  "svgFailed": "SVG export failed: {reason}",
+  "animationEmpty": "No text to animate",
+  "animationPreparing": "Preparing animation…",
+  "animationFailed": "Animation error: {reason}",
+  "animationLine": "Playing line {line}/{total}",
+  "portableHtmlBtn": "Export animated HTML",
+  "projectJsonBtn": "Export project JSON"
+});
+Object.assign(dict.ru, {
+  "heroEyebrow": "ПРОФЕССИОНАЛЬНАЯ СТУДИЯ ТИПОГРАФИКИ",
+  "heroLead": "Ваш текст.",
+  "heroTail": "Ваши правила.",
+  "heroSub": "Оформляйте каждый символ так, как вы его представляете.",
+  "languageLabel": "Язык",
+  "documentTitle": "Textivo — Студия типографики",
+  "quickEditTag": "БЫСТРАЯ ПРАВКА",
+  "motionTag": "АНИМАЦИЯ",
+  "undoBtn": "↶ Отменить",
+  "redoBtn": "↷ Повторить",
+  "resetBtn": "Сбросить",
+  "styleBold": "Полужирный",
+  "styleItalic": "Курсив",
+  "styleUnderline": "Подчёркивание",
+  "styleStrike": "Зачёркивание",
+  "weightRegular": "Обычный",
+  "weightMedium": "Средний",
+  "weightSemiBold": "Полужирный",
+  "weightBold": "Жирный",
+  "weightBlack": "Сверхжирный",
+  "alignLeft": "Влево",
+  "alignCenter": "По центру",
+  "alignRight": "Вправо",
+  "alignJustify": "По ширине",
+  "presetLandscape": "Альбом · 16:9",
+  "presetSquare": "Квадрат · 1:1",
+  "presetStory": "История · 9:16",
+  "presetPortrait": "Портрет · 4:5",
+  "shadowNone": "Без тени",
+  "shadowSoft": "Мягкая тень",
+  "shadowPurple": "Фиолетовое свечение",
+  "shadowCyan": "Неоновый голубой",
+  "loopOnce": "Один раз",
+  "loopForever": "Повторять",
+  "loopType": "Только печать",
+  "loopDelete": "Только удаление",
+  "githubLabel": "@Khayom1 на GitHub",
+  "independentLabel": "Независимый проект",
+  "templateMissing": "Сначала выберите шаблон.",
+  "selectWordFirst": "Сначала выделите слово или букву в редакторе.",
+  "styleFailed": "Не удалось применить стиль к выделению.",
+  "selectTextFirst": "Сначала выделите текст.",
+  "resetConfirm": "Сбросить текст?",
+  "saveLarge": "Проект превышает ограничение локального хранения в 2 МБ.",
+  "saveDone": "Сохранено ✓",
+  "saveFailed": "Не удалось сохранить проект: {reason}",
+  "copied": "Скопировано.",
+  "clipboardFailed": "Буфер обмена недоступен. Выделите и скопируйте текст вручную.",
+  "svgFailed": "Ошибка экспорта SVG: {reason}",
+  "animationEmpty": "Нет текста для анимации",
+  "animationPreparing": "Подготовка анимации…",
+  "animationFailed": "Ошибка анимации: {reason}",
+  "animationLine": "Строка {line}/{total}",
+  "portableHtmlBtn": "Экспорт анимированного HTML",
+  "projectJsonBtn": "Экспорт проекта JSON"
+});
+Object.assign(dict.tg, {
+  "heroEyebrow": "СТУДИЯИ КАСБИИ ТИПОГРАФИЯ",
+  "heroLead": "Матни ту.",
+  "heroTail": "Қоидаҳои ту.",
+  "heroSub": "Ҳар аломатро тавре ороиш деҳ, ки тасаввур мекунӣ.",
+  "languageLabel": "Забон",
+  "documentTitle": "Textivo — Студияи типография",
+  "quickEditTag": "ТАҲРИРИ ЗУД",
+  "motionTag": "ҲАРАКАТ",
+  "undoBtn": "↶ Баргардон",
+  "redoBtn": "↷ Такрор кун",
+  "resetBtn": "Аз нав оғоз кун",
+  "styleBold": "Ғафс",
+  "styleItalic": "Курсив",
+  "styleUnderline": "Зерхат",
+  "styleStrike": "Хатзада",
+  "weightRegular": "Одӣ",
+  "weightMedium": "Миёна",
+  "weightSemiBold": "Нимғафс",
+  "weightBold": "Ғафс",
+  "weightBlack": "Хеле ғафс",
+  "alignLeft": "Ба чап",
+  "alignCenter": "Ба марказ",
+  "alignRight": "Ба рост",
+  "alignJustify": "Аз ду тараф",
+  "presetLandscape": "Уфуқӣ · 16:9",
+  "presetSquare": "Мураббаъ · 1:1",
+  "presetStory": "Ҳикоя · 9:16",
+  "presetPortrait": "Амудӣ · 4:5",
+  "shadowNone": "Бе соя",
+  "shadowSoft": "Сояи нарм",
+  "shadowPurple": "Дурахши бунафш",
+  "shadowCyan": "Дурахши кабуди неонӣ",
+  "loopOnce": "Як бор",
+  "loopForever": "Ҳамеша такрор кун",
+  "loopType": "Танҳо навиштан",
+  "loopDelete": "Танҳо пок кардан",
+  "githubLabel": "@Khayom1 дар GitHub",
+  "independentLabel": "Лоиҳаи мустақил",
+  "templateMissing": "Аввал қолабро интихоб кун.",
+  "selectWordFirst": "Аввал калима ё ҳарфро дар муҳаррир интихоб кун.",
+  "styleFailed": "Услуб ба қисми интихобшуда татбиқ нашуд.",
+  "selectTextFirst": "Аввал матнро интихоб кун.",
+  "resetConfirm": "Матнро аз нав оғоз мекунӣ?",
+  "saveLarge": "Лоиҳа аз ҳадди 2 МБ-и хотираи маҳаллӣ зиёд аст.",
+  "saveDone": "Сабт шуд ✓",
+  "saveFailed": "Лоиҳа сабт нашуд: {reason}",
+  "copied": "Нусха гирифта шуд.",
+  "clipboardFailed": "Дастрасӣ ба ҳофизаи нусхабардорӣ нест. Матнро дастӣ интихоб ва нусхабардорӣ кун.",
+  "svgFailed": "Экспорти SVG ноком шуд: {reason}",
+  "animationEmpty": "Матне барои аниматсия нест",
+  "animationPreparing": "Аниматсия омода мешавад…",
+  "animationFailed": "Хатои аниматсия: {reason}",
+  "animationLine": "Сатри {line}/{total} иҷро мешавад",
+  "portableHtmlBtn": "Экспорти HTML-и аниматсионӣ",
+  "projectJsonBtn": "Экспорти лоиҳа ба JSON"
+});
+Object.assign(dict.es, {
+  "heroEyebrow": "ESTUDIO PROFESIONAL DE TIPOGRAFÍA",
+  "heroLead": "Tu texto.",
+  "heroTail": "Tus reglas.",
+  "heroSub": "Diseña cada carácter tal como lo imaginas.",
+  "languageLabel": "Idioma",
+  "documentTitle": "Textivo — Estudio de tipografía",
+  "quickEditTag": "EDICIÓN RÁPIDA",
+  "motionTag": "ANIMACIÓN",
+  "undoBtn": "↶ Deshacer",
+  "redoBtn": "↷ Rehacer",
+  "resetBtn": "Restablecer",
+  "styleBold": "Negrita",
+  "styleItalic": "Cursiva",
+  "styleUnderline": "Subrayado",
+  "styleStrike": "Tachado",
+  "weightRegular": "Normal",
+  "weightMedium": "Medio",
+  "weightSemiBold": "Seminegrita",
+  "weightBold": "Negrita",
+  "weightBlack": "Extranegra",
+  "alignLeft": "Izquierda",
+  "alignCenter": "Centro",
+  "alignRight": "Derecha",
+  "alignJustify": "Justificar",
+  "presetLandscape": "Horizontal · 16:9",
+  "presetSquare": "Cuadrado · 1:1",
+  "presetStory": "Historia · 9:16",
+  "presetPortrait": "Vertical · 4:5",
+  "shadowNone": "Sin sombra",
+  "shadowSoft": "Sombra suave",
+  "shadowPurple": "Resplandor morado",
+  "shadowCyan": "Cian neón",
+  "loopOnce": "Reproducir una vez",
+  "loopForever": "Repetir en bucle",
+  "loopType": "Solo escritura",
+  "loopDelete": "Solo borrado",
+  "githubLabel": "@Khayom1 en GitHub",
+  "independentLabel": "Proyecto independiente",
+  "templateMissing": "Elige una plantilla primero.",
+  "selectWordFirst": "Selecciona primero una palabra o letra en el editor.",
+  "styleFailed": "No se pudo aplicar el estilo a esta selección.",
+  "selectTextFirst": "Selecciona primero el texto.",
+  "resetConfirm": "¿Restablecer el texto?",
+  "saveLarge": "El proyecto supera el límite de almacenamiento local de 2 MB.",
+  "saveDone": "Guardado ✓",
+  "saveFailed": "No se pudo guardar el proyecto: {reason}",
+  "copied": "Texto copiado.",
+  "clipboardFailed": "No se puede acceder al portapapeles. Selecciona y copia el texto manualmente.",
+  "svgFailed": "Error al exportar SVG: {reason}",
+  "animationEmpty": "No hay texto para animar",
+  "animationPreparing": "Preparando animación…",
+  "animationFailed": "Error de animación: {reason}",
+  "animationLine": "Reproduciendo línea {line}/{total}",
+  "portableHtmlBtn": "Exportar HTML animado",
+  "projectJsonBtn": "Exportar proyecto JSON"
+});
+Object.assign(dict.en,{staticExportTitle:"Textivo Export",staticExportCredit:"Created with Textivo"});
+Object.assign(dict.ru,{staticExportTitle:"Экспорт Textivo",staticExportCredit:"Создано в Textivo"});
+Object.assign(dict.tg,{staticExportTitle:"Экспорти Textivo",staticExportCredit:"Бо Textivo сохта шудааст"});
+Object.assign(dict.es,{staticExportTitle:"Exportación de Textivo",staticExportCredit:"Creado con Textivo"});
+const resolveLocale = lang => typeof lang === "string" && Object.hasOwn(dict, lang) ? lang : "en";
+function t(key){return dict[resolveLocale($("language").value)][key]||dict.en[key]||key}
+const formatText = (message, values = {}) => message.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? String(values[key]) : match);
+let animationStatusKey="ready", animationStatusValues={};
+function setAnimationStatus(key, values={}){
+ animationStatusKey=key; animationStatusValues=values;
+ $("animationStatus").textContent=formatText(t(key), values);
+}
 function translate(lang){
- const d=dict[lang]||dict.en;
+ lang=resolveLocale(lang);
+ const d=dict[lang];
  Object.entries(d).forEach(([id,value])=>{const el=$(id);if(el)el.textContent=value});
- const labels={animateBy:[["line","animateLine"],["word","animateWord"],["character","animateCharacter"]],entranceEffect:[["fade","effectFadeIn"],["rise","effectRise"],["slide-left","effectSlideLeft"],["zoom","effectZoomIn"],["blur","effectBlurIn"],["pop","effectPop"],["none","effectNone"]],exitEffect:[["fade","effectFadeOut"],["drop","effectDrop"],["slide-right","effectSlideRight"],["zoom","effectZoomOut"],["blur","effectBlurOut"],["none","effectNone"]]};
+ const hero=$("heroTitle");if(hero?.firstChild)hero.firstChild.nodeValue=d.heroLead;
+ document.title=d.documentTitle;
+ $("language").setAttribute("aria-label",d.languageLabel);
+ const styleLabels={bold:"styleBold",italic:"styleItalic",underline:"styleUnderline",strikeThrough:"styleStrike"};
+ Object.entries(styleLabels).forEach(([cmd,key])=>document.querySelector(`[data-cmd="${cmd}"]`)?.setAttribute("aria-label",d[key]));
+ if($("animationStatus"))$("animationStatus").textContent=formatText(d[animationStatusKey]||dict.en[animationStatusKey],animationStatusValues);
+ const labels={weight:[["400","weightRegular"],["500","weightMedium"],["600","weightSemiBold"],["700","weightBold"],["900","weightBlack"]],align:[["left","alignLeft"],["center","alignCenter"],["right","alignRight"],["justify","alignJustify"]],canvasPreset:[["16:9","presetLandscape"],["1:1","presetSquare"],["9:16","presetStory"],["4:5","presetPortrait"]],shadow:[["none","shadowNone"],["0 3px 8px #000","shadowSoft"],["0 0 12px #a78bfa","shadowPurple"],["0 0 15px #00eaff","shadowCyan"]],loopMode:[["once","loopOnce"],["loop","loopForever"],["type","loopType"],["delete","loopDelete"]],animateBy:[["line","animateLine"],["word","animateWord"],["character","animateCharacter"]],entranceEffect:[["fade","effectFadeIn"],["rise","effectRise"],["slide-left","effectSlideLeft"],["zoom","effectZoomIn"],["blur","effectBlurIn"],["pop","effectPop"],["none","effectNone"]],exitEffect:[["fade","effectFadeOut"],["drop","effectDrop"],["slide-right","effectSlideRight"],["zoom","effectZoomOut"],["blur","effectBlurOut"],["none","effectNone"]]};
  Object.entries(labels).forEach(([id,items])=>items.forEach(([v,k])=>{const o=$(id).querySelector(`option[value="${v}"]`);if(o)o.textContent=d[k]||dict.en[k]}));
  const templateKeys={ "":"templatePlaceholder",quote:"templateQuote",announcement:"templateAnnouncement",study:"templateStudy",creator:"templateCreator",minimal:"templateMinimal" };
  Object.entries(templateKeys).forEach(([value,key])=>{const option=$("templateSelect")?.querySelector(`option[value="${value}"]`);if(option)option.textContent=d[key]||dict.en[key]});
@@ -201,7 +579,7 @@ const textTemplates={
 };
 $("applyTemplate").addEventListener("click",()=>{
  const template=textTemplates[$("templateSelect").value];
- if(!template){alert("Choose a template first.");return}
+ if(!template){alert(t("templateMissing"));return}
  editor.innerHTML=template.html;$("canvasBg").value=template.bg;$("defaultColor").value=template.color;$("align").value=template.align;
  normalizeLines();remember();updatePreview();$("animationScreen").style.background=template.bg;
 });
@@ -340,7 +718,7 @@ $("dedupeLinesBtn").addEventListener("click",()=>{
  editor.replaceChildren(...kept);normalizeLines();remember();updatePreview();setTextToolStatus(t("removedDuplicates").replace("{count}",String(removed)));
 });
 $("sortLinesBtn").addEventListener("click",()=>{
- const locale={en:"en",ru:"ru",tg:"tg"}[$("language").value]||"en";
+ const locale=resolveLocale($("language").value);
  const rows=[...editor.children];
  rows.sort((a,b)=>{const av=(a.innerText||a.textContent||"").trim(),bv=(b.innerText||b.textContent||"").trim();if(!av&&!bv)return 0;if(!av)return 1;if(!bv)return -1;return av.localeCompare(bv,locale,{sensitivity:"base",numeric:true})});
  editor.replaceChildren(...rows);normalizeLines();remember();updatePreview();setTextToolStatus(t("sortedLines"));
@@ -372,19 +750,19 @@ function restoreSelection(){
  catch{return false}
 }
 function applyStyle(styles){
- if(!restoreSelection()||window.getSelection().isCollapsed){alert("Select a word or letter in the text editor first.");return}
+ if(!restoreSelection()||window.getSelection().isCollapsed){alert(t("selectWordFirst"));return}
  const selection=window.getSelection(),range=selection.getRangeAt(0),span=document.createElement("span");
  Object.assign(span.style,styles);
  try{
    span.appendChild(range.extractContents());range.insertNode(span);
    selection.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);
    selection.addRange(next);savedRange=next.cloneRange();remember();updatePreview();
- }catch(error){console.error(error);alert("Could not apply the style to this selection.")}
+ }catch(error){console.error(error);alert(t("styleFailed"))}
 }
 document.querySelectorAll("[data-cmd]").forEach(button=>{
  button.addEventListener("mousedown",e=>e.preventDefault());
  button.addEventListener("click",()=>{
-   if(!restoreSelection()){alert("Select text first.");return}
+   if(!restoreSelection()){alert(t("selectTextFirst"));return}
    document.execCommand(button.dataset.cmd,false,null);remember();updatePreview();
  });
 });
@@ -396,7 +774,7 @@ $("applyStyle").addEventListener("click",()=>applyStyle({
  fontWeight:$("weight").value
 }));
 $("clearStyle").addEventListener("click",()=>{
- if(!restoreSelection()||window.getSelection().isCollapsed){alert("Select text first.");return}
+ if(!restoreSelection()||window.getSelection().isCollapsed){alert(t("selectTextFirst"));return}
  document.execCommand("removeFormat",false,null);remember();updatePreview();
 });
 $("selectAll").addEventListener("click",()=>{
@@ -447,26 +825,26 @@ $("redoBtn").addEventListener("click",()=>{
  if(!redoStack.length)return;undoStack.push(editor.innerHTML);editor.innerHTML=redoStack.pop();normalizeLines();lastRememberedHTML=editor.innerHTML;updatePreview();
 });
 $("resetBtn").addEventListener("click",()=>{
- if(confirm("Reset text?")){editor.innerHTML='<div class="text-line" contenteditable="true" spellcheck="false">Create something amazing.</div>';normalizeLines();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;updatePreview()}
+ if(confirm(t("resetConfirm"))){editor.innerHTML='<div class="text-line" contenteditable="true" spellcheck="false">Create something amazing.</div>';normalizeLines();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;updatePreview()}
 });
 
 $("saveBtn").addEventListener("click",()=>{
  const ids=["font","size","color","highlight","transparentHighlight","spacing","wordSpacing","weight","align","shadow","linePause","deletePause","loopMode","animateBy","entranceEffect","exitEffect","unitDuration","unitDelay","canvasPreset"],settings={};
  ids.forEach(id=>{const el=$(id);if(el)settings[id]=el.type==="checkbox"?el.checked:el.value});
- const project={format:"textivo-project",schemaVersion:2,app:"Textivo",author:"Khayom Abdurahmonov",authorGithub:"https://github.com/Khayom1",savedAt:new Date().toISOString(),html:sanitizeEditorHTML(editor.innerHTML),lang:$("language").value,bg:$("canvasBg").value,transparentBg:hasTransparentBackground(),defaultColor:$("defaultColor").value,align:$("align").value,settings};
- try{const data=JSON.stringify(project);if(data.length>2000000)throw new Error("Project exceeds the 2 MB local-storage limit.");localStorage.setItem("textivo-project-v13",data);localStorage.setItem("textivo-project-v9",data);$("saveBtn").textContent="Saved ✓";setTimeout(()=>$("saveBtn").textContent=t("saveBtn"),1600)}
- catch(error){alert("Could not save project: "+error.message)}
+ const project={format:"textivo-project",schemaVersion:2,app:"Textivo",author:"Khayom Abdurahmonov",authorGithub:"https://github.com/Khayom1",savedAt:new Date().toISOString(),html:sanitizeEditorHTML(editor.innerHTML),lang:resolveLocale($("language").value),bg:$("canvasBg").value,transparentBg:hasTransparentBackground(),defaultColor:$("defaultColor").value,align:$("align").value,settings};
+ try{const data=JSON.stringify(project);if(data.length>2000000)throw new Error(t("saveLarge"));localStorage.setItem("textivo-project-v13",data);localStorage.setItem("textivo-project-v9",data);$("saveBtn").textContent=t("saveDone");setTimeout(()=>$("saveBtn").textContent=t("saveBtn"),1600)}
+ catch(error){alert(formatText(t("saveFailed"),{reason:error.message}))}
 });
 function download(name,data,type){
  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("copyBtn").addEventListener("click",async()=>{
- try{await navigator.clipboard.writeText(editor.innerText);alert("Copied.")}
- catch{alert("Clipboard access is not available. Select and copy the text manually.")}
+ try{await navigator.clipboard.writeText(editor.innerText);alert(t("copied"))}
+ catch{alert(t("clipboardFailed"))}
 });
 $("htmlBtn").addEventListener("click",()=>download("textivo.html",
- `<!doctype html><html lang="${$("language").value}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Textivo Export</title><style>body{margin:0;padding:32px;background:${hasTransparentBackground()?"transparent":$("canvasBg").value};color:${$("defaultColor").value};font-family:Arial,sans-serif}main{${$("previewText").style.cssText}}.text-line{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main>${sanitizeEditorHTML(editor.innerHTML)}</main><footer>Created with Textivo · Khayom Abdurahmonov · <a href="https://github.com/Khayom1">GitHub: @Khayom1</a></footer></body></html>`,"text/html"));
+ `<!doctype html><html lang="${resolveLocale($("language").value)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${svgEscape(t("staticExportTitle"))}</title><style>body{margin:0;padding:32px;background:${hasTransparentBackground()?"transparent":$("canvasBg").value};color:${$("defaultColor").value};font-family:Arial,sans-serif}main{${$("previewText").style.cssText}}.text-line{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main>${sanitizeEditorHTML(editor.innerHTML)}</main><footer>${svgEscape(t("staticExportCredit"))} · Khayom Abdurahmonov · <a href="https://github.com/Khayom1">GitHub: @Khayom1</a></footer></body></html>`,"text/html"));
 
 /* TEXTIVO_SVG_EXPORT_V12 — native vector + SMIL animation */
 function svgEscape(value) {
@@ -679,7 +1057,7 @@ function exportTextivoSVG() {
     download("textivo-animated.svg", svg, "image/svg+xml;charset=utf-8");
   } catch (error) {
     console.error("Textivo SVG export failed:", error);
-    alert("SVG export failed: " + (error?.message || String(error)));
+    alert(formatText(t("svgFailed"),{reason:error?.message || String(error)}));
   }
 }
 
@@ -806,7 +1184,7 @@ function inFrames(e){return ({fade:[{opacity:0},{opacity:1}],rise:[{opacity:0,tr
 function outFrames(e){return ({fade:[{opacity:1},{opacity:0}],drop:[{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(28px)"}],"slide-right":[{opacity:1,transform:"translateX(0)"},{opacity:0,transform:"translateX(35px)"}],zoom:[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.55)"}],blur:[{opacity:1,filter:"blur(0)"},{opacity:0,filter:"blur(10px)"}]})[e]||[{opacity:1},{opacity:1}]}
 function animateElement(el,frames,duration){if(!duration)return Promise.resolve();if(el.animate)return el.animate(frames,{duration,easing:"cubic-bezier(.2,.75,.25,1)",fill:"both"}).finished.catch(()=>{});return sleep(duration)}
 function setAnimationBaseStyle(){animationScreen.style.fontFamily=$("font").value;animationScreen.style.fontSize=(Number($("size").value)||32)+"px";animationScreen.style.fontWeight=$("weight").value;animationScreen.style.color=$("defaultColor").value;animationScreen.style.textAlign=$("align").value;animationScreen.style.textShadow=$("shadow").value;animationScreen.style.background=hasTransparentBackground()?"transparent":$("canvasBg").value}
-$("stopBtn").addEventListener("click",()=>{animationToken++;$("animationStatus").textContent=t("ready")});
+$("stopBtn").addEventListener("click",()=>{animationToken++;setAnimationStatus("ready")});
 /* TEXTIVO_MOTION_FIX_V11 */
 $("playBtn").addEventListener("click", async () => {
   const status = $("animationStatus");
@@ -825,20 +1203,20 @@ $("playBtn").addEventListener("click", async () => {
 
     if (!rows.length) {
       animationScreen.replaceChildren();
-      status.textContent = "No text to animate";
+      setAnimationStatus("animationEmpty");
       return;
     }
 
     setAnimationBaseStyle();
     animationScreen.replaceChildren();
     button.disabled = true;
-    status.textContent = "Preparing animation…";
+    setAnimationStatus("animationPreparing");
     const wait = ms => new Promise(resolve => setTimeout(resolve, Math.max(0, ms)));
 
     const run = async () => {
       for (let li = 0; li < rows.length; li++) {
         if (token !== animationToken) return false;
-        status.textContent = `${t("playing")} ${li + 1}/${rows.length}`;
+        setAnimationStatus("animationLine",{line:li+1,total:rows.length});
         const units = splitIntoUnits(rows[li], kind);
         if (mode !== "type" || li === 0) animationScreen.replaceChildren();
         else animationScreen.appendChild(document.createElement("br"));
@@ -891,10 +1269,10 @@ $("playBtn").addEventListener("click", async () => {
       completed = await run();
       if (!completed || mode !== "loop") break;
     } while (token === animationToken);
-    if (token === animationToken) status.textContent = t("finished");
+    if (token === animationToken) setAnimationStatus("finished");
   } catch (error) {
     console.error("Textivo animation error:", error);
-    status.textContent = "Animation error: " + (error && error.message ? error.message : String(error));
+    setAnimationStatus("animationFailed",{reason:error && error.message ? error.message : String(error)});
   } finally {
     if (token === animationToken) button.disabled = false;
   }
@@ -903,7 +1281,7 @@ $("playBtn").addEventListener("click", async () => {
 $("stopBtn").addEventListener("click", () => {
   animationToken++;
   $("playBtn").disabled = false;
-  $("animationStatus").textContent = t("ready");
+  setAnimationStatus("ready");
 });
 $("transparentBg").addEventListener("change",()=>{updatePreview();animationScreen.style.background=hasTransparentBackground()?"transparent":$("canvasBg").value});$("canvasBg").addEventListener("input",()=>{if(!hasTransparentBackground())updatePreview()});
 
@@ -912,7 +1290,7 @@ try{
  project=JSON.parse(localStorage.getItem("textivo-project-v13")||localStorage.getItem("textivo-project-v9")||localStorage.getItem("textivo-project-v8")||localStorage.getItem("textivo-project-v7")||localStorage.getItem("textivo-project-v5")||"null");
  if(project){
   editor.innerHTML=sanitizeEditorHTML(project.html||editor.innerHTML);
-  $("language").value=["en","ru","tg"].includes(project.lang)?project.lang:"en";
+  $("language").value=resolveLocale(project.lang);
   $("canvasBg").value=project.bg||"#20202b";$("transparentBg").checked=!!project.transparentBg;$("defaultColor").value=project.defaultColor||"#ffffff";
   const s=project.settings||{};["font","size","color","highlight","transparentHighlight","spacing","wordSpacing","weight","align","shadow","linePause","deletePause","loopMode","animateBy","entranceEffect","exitEffect","unitDuration","unitDelay","canvasPreset"].forEach(id=>{if(s[id]!==undefined&&$(id)){if($(id).type==="checkbox")$(id).checked=!!s[id];else $(id).value=s[id]}});
  }
@@ -923,7 +1301,7 @@ if(project && project.settings && project.settings.transparentHighlight!==undefi
 translate($("language").value);
 updatePreview();
 undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;
-$("animationStatus").textContent=t("ready");
+setAnimationStatus("ready");
 
 /* TEXTIVO_PORTABLE_EXPORT_V10 */
 (function installPortableExportV10(){
@@ -938,8 +1316,8 @@ $("animationStatus").textContent=t("ready");
     b.id = id; b.type = "button"; b.textContent = label;
     toolbar.appendChild(b); return b;
   };
-  const htmlBtn = addButton("portableHtmlBtn", "Export animated HTML");
-  const jsonBtn = addButton("projectJsonBtn", "Export project JSON");
+  const htmlBtn = addButton("portableHtmlBtn", t("portableHtmlBtn"));
+  const jsonBtn = addButton("projectJsonBtn", t("projectJsonBtn"));
   const importBtn = addButton("projectImportBtn", t("projectImportBtn"));
   const fileInput = document.createElement("input");
   fileInput.type = "file"; fileInput.accept = ".json,application/json";
@@ -964,7 +1342,7 @@ $("animationStatus").textContent=t("ready");
       author: "Khayom Abdurahmonov",
       authorGithub: "https://github.com/Khayom1",
       exportedAt: new Date().toISOString(),
-      language: $("language")?.value || "en",
+      language: resolveLocale($("language")?.value),
       content: {
         html: sanitizeEditorHTML(editor.innerHTML),
         background: $("canvasBg")?.value || "#20202b",
@@ -1026,7 +1404,7 @@ $("animationStatus").textContent=t("ready");
       }
     }
     return {
-      rows, changes, language: ["en","ru","tg"].includes(data.language) ? data.language : "en",
+      rows, changes, language: resolveLocale(data.language),
       background: color(content.background) ? content.background : "#20202b",
       transparent: content.transparentBackground === true,
       defaultColor: color(content.defaultColor) ? content.defaultColor : "#ffffff"
@@ -1054,14 +1432,15 @@ $("animationStatus").textContent=t("ready");
     for (const [el, property, value] of next.changes) el[property] = value;
     normalizeLines(); translate(next.language); updatePreview();
     undoStack = []; redoStack = []; lastRememberedHTML = editor.innerHTML;
-    $("animationStatus").textContent = t("importDone");
+    setAnimationStatus("importDone");
     alert(t("importDone"));
   });
 
   const portableMessages = {
     en: {title:"Textivo — Animated Export",play:"Play animation",stop:"Stop",ready:"Ready — this file works independently of Textivo.",line:"Line",finished:"Animation finished",stopped:"Stopped",empty:"No text to animate"},
     ru: {title:"Textivo — Экспорт анимации",play:"Воспроизвести анимацию",stop:"Остановить",ready:"Готово — этот файл работает независимо от Textivo.",line:"Строка",finished:"Анимация завершена",stopped:"Остановлено",empty:"Нет текста для анимации"},
-    tg: {title:"Textivo — Экспорти аниматсия",play:"Аниматсияро оғоз кунед",stop:"Қатъ кунед",ready:"Омода — ин файл мустақилона аз Textivo кор мекунад.",line:"Сатр",finished:"Аниматсия анҷом ёфт",stopped:"Қатъ шуд",empty:"Матне барои аниматсия нест"}
+    tg: {title:"Textivo — Экспорти аниматсия",play:"Аниматсияро оғоз кунед",stop:"Қатъ кунед",ready:"Омода — ин файл мустақилона аз Textivo кор мекунад.",line:"Сатр",finished:"Аниматсия анҷом ёфт",stopped:"Қатъ шуд",empty:"Матне барои аниматсия нест"},
+    es: {title:"Textivo — Exportación animada",play:"Reproducir animación",stop:"Detener",ready:"Listo: este archivo funciona de forma independiente de Textivo.",line:"Línea",finished:"Animación finalizada",stopped:"Detenido",empty:"No hay texto para animar"}
   };
   const portableText = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   function portableRuntime(messages){

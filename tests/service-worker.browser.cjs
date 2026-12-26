@@ -82,7 +82,7 @@ async function controlledPage(t) {
   page.setDefaultTimeout(10_000);
   await page.goto(origin + '/textivo/test-harness.html');
   await page.evaluate(async () => {
-    await navigator.serviceWorker.register('./sw.js?v=16', {scope: './', updateViaCache: 'none'});
+    await navigator.serviceWorker.register('./sw.js?v=17', {scope: './', updateViaCache: 'none'});
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true}));

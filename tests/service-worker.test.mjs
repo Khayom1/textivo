@@ -78,7 +78,7 @@ test("continues to cache same-origin GET responses inside its registration scope
   assert.deepEqual(worker.calls.cachePut, ["https://textivo.test/textivo/data.json"]);
 });
 
-for (const path of ["js/app.js?v=16", "data.json"]) {
+for (const path of ["js/app.js?v=17", "data.json"]) {
   test(`returns the network response when caching ${path} fails`, async () => {
     const worker = loadWorker({ cacheWriteFails: true });
     const url = `https://textivo.test/textivo/${path}`;
@@ -94,7 +94,7 @@ for (const path of ["js/app.js?v=16", "data.json"]) {
   });
 }
 
-for (const path of ["js/app.js?v=16", "data.json"]) {
+for (const path of ["js/app.js?v=17", "data.json"]) {
   test(`returns partial ${path} without writing it to cache`, async () => {
     const worker = loadWorker({ status: 206, cacheWriteFails: true });
     const url = `https://textivo.test/textivo/${path}`;
