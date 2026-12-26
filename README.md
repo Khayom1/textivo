@@ -136,7 +136,7 @@ The [GitHub Actions quality workflow](.github/workflows/quality.yml) runs regres
 
 **Verified baseline:** [GitHub Actions run 51236016401](https://github.com/Khayom1/textivo/actions/runs/51236016401) passed the quality workflow for commit `d87e593503feb7021fea6ccdb5a8f31f16c74f87`, including unit and real Chromium regression steps.
 
-**Regression evidence:** [v17 main CI 51986092349](https://github.com/Khayom1/textivo/actions/runs/51986092349) passed the four-language suite and a warm offline upgrade. For this proposed v18 source, local unit and integrity checks passed; the five-language browser suite and same-origin saved-project upgrades are prepared for hosted verification. This is not evidence of physical-device, native input-method or assistive-technology testing.
+**Regression evidence:** [v17 main CI 51986092349](https://github.com/Khayom1/textivo/actions/runs/51986092349) passed the four-language suite and a warm offline upgrade. [v18 CI 52009382124](https://github.com/Khayom1/textivo/actions/runs/52009382124) passed all 44 unit and pinned Chromium checks at source revision `b0199da3af67ecd343e63d378f2bc0568ddca5e8`, including French local save and JSON import, five-language HTML exports, responsive controls, and returning-browser upgrades from v16 and v17 with offline reload. This is not evidence of physical-device, native input-method or assistive-technology testing.
 
 Automated Chromium tests are not physical-phone, native screen-reader, native keyboard/input-method or Firefox/Safari acceptance. Font rendering, touch selection, keyboard access and exported-file fidelity need separate checks.
 
