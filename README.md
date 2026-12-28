@@ -8,7 +8,7 @@ Turn a phrase into a quote card, a headline into an animated title, or a lesson 
 
 **Text-only · Local-first · No account required**
 
-**Source version: v18** (not a published release)
+**Source version: v19** (not a published release)
 
 [Quick start](#quick-start) · [Features](#features) · [Export](#export) · [Languages](#languages) · [Testing](#testing)
 
@@ -95,7 +95,7 @@ Preview an exported file in your intended browser or viewer. Fonts, glyph shapin
 
 ## Languages
 
-The current interface offers five choices:
+This source offers six interface choices. Brazilian Portuguese is introduced in v19.
 
 | Language | Status |
 | --- | --- |
@@ -104,6 +104,7 @@ The current interface offers five choices:
 | Тоҷикӣ · TG | Available |
 | Español · ES | Available |
 | Français · FR | Available |
+| Português (Brasil) · PT-BR | Available in v19 |
 
 Changing the interface language does **not** translate authored text. Save or export an editable Project JSON to retain the selected language with the composition. Missing or unsupported interface-language values fall back to English. Static and animated HTML include localized titles; the animated player also includes localized controls and status messages. Text rendering also depends on the device/browser fonts. Broader translation, native input-method and right-to-left script support are roadmap goals rather than a claim of complete current support.
 
@@ -138,13 +139,15 @@ The [GitHub Actions quality workflow](.github/workflows/quality.yml) runs regres
 
 **Regression evidence:** [v17 main CI 51986092349](https://github.com/Khayom1/textivo/actions/runs/51986092349) passed the four-language suite and a warm offline upgrade. [v18 CI 52009382124](https://github.com/Khayom1/textivo/actions/runs/52009382124) passed all 44 unit and pinned Chromium checks at source revision `b0199da3af67ecd343e63d378f2bc0568ddca5e8`, including French local save and JSON import, five-language HTML exports, responsive controls, and returning-browser upgrades from v16 and v17 with offline reload. This is not evidence of physical-device, native input-method or assistive-technology testing.
 
+**Post-merge evidence:** [Actual v18 main CI 52273895617](https://github.com/Khayom1/textivo/actions/runs/52273895617) passed after French integration. The v19 regression suite extends the checks with Portuguese persistence, localized HTML exports and a warm v18→v19 offline upgrade. The previous v18 evidence does not establish v19 acceptance; see the current revision’s CI result.
+
 Automated Chromium tests are not physical-phone, native screen-reader, native keyboard/input-method or Firefox/Safari acceptance. Font rendering, touch selection, keyboard access and exported-file fidelity need separate checks.
 
 ## Roadmap
 
 The goal is a polished typography studio, not a copy of a general design suite.
 
-- Expand interface language coverage with Portuguese, Simplified Chinese, Hindi and Arabic; validate native input, fonts and bidirectional rendering before broader support claims.
+- Expand interface language coverage with Simplified Chinese, Hindi and Arabic; validate native input, fonts and bidirectional rendering before broader support claims.
 - Improve keyboard and touch access, Unicode shaping, bidirectional text and preview/export consistency.
 - Add original typography templates, reusable type styles and more flexible canvas workflows.
 - Explore multilingual composition checks (missing glyphs, overflow, reading direction) and repeatable multi-format exports while preserving local-first editing.

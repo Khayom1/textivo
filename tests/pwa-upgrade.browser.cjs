@@ -1,4 +1,4 @@
-// Real Chromium: upgrade returning saves from the reviewed v16 and v17 versions.
+// Real Chromium: upgrade returning saves from the reviewed v16, v17 and v18 versions.
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
@@ -10,7 +10,8 @@ const {chromium} = require('playwright');
 const root = join(__dirname, '..');
 const upgrades=[
   {prior:'v16',commit:'f07c82d17d6065c5335311369d52b25d7f93225b',before:'tg',after:'es',saveLabel:'Guardar proyecto'},
-  {prior:'v17',commit:'0d4c44ec43235c150e9850b0f690b842bcf54679',before:'es',after:'fr',saveLabel:'Enregistrer le projet'}
+  {prior:'v17',commit:'0d4c44ec43235c150e9850b0f690b842bcf54679',before:'es',after:'fr',saveLabel:'Enregistrer le projet'},
+  {prior:'v18',commit:'546a90221b361c683529ccff5cec1cadaa4cf489',before:'fr',after:'pt-BR',saveLabel:'Salvar projeto'}
 ];
 const assets = new Map([
   ['index.html','text/html'], ['js/app.js','text/javascript'],
@@ -93,7 +94,7 @@ for(const upgrade of upgrades)test('same-origin '+upgrade.prior+' save survives 
     await state(currentVersion,upgrade.before,legacy,'48');
     assert.deepEqual(await saved(),legacySave,'online upgrade must not modify either saved project key');
 
-    const edited=legacy+(upgrade.after==='es'?' — edición':' — édition');
+    const edited=legacy+(upgrade.after==='es'?' — edición':upgrade.after==='pt-BR'?' — edição':' — édition');
     await page.selectOption('#language',upgrade.after);
     await page.locator('#editor .text-line').first().fill(edited);
     await page.fill('#size','64');await page.click('#saveBtn');
