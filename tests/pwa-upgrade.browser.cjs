@@ -1,4 +1,4 @@
-// Real Chromium: upgrade a returning user's same-origin v16 save to v17.
+// Real Chromium: upgrade returning saves from the reviewed v16 and v17 versions.
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
@@ -8,22 +8,25 @@ const {test} = require('node:test');
 const {chromium} = require('playwright');
 
 const root = join(__dirname, '..');
-const v16 = 'f07c82d17d6065c5335311369d52b25d7f93225b';
+const upgrades=[
+  {prior:'v16',commit:'f07c82d17d6065c5335311369d52b25d7f93225b',before:'tg',after:'es',saveLabel:'Guardar proyecto'},
+  {prior:'v17',commit:'0d4c44ec43235c150e9850b0f690b842bcf54679',before:'es',after:'fr',saveLabel:'Enregistrer le projet'}
+];
 const assets = new Map([
   ['index.html','text/html'], ['js/app.js','text/javascript'],
   ['css/style.css','text/css'], ['sw.js','text/javascript'],
   ['manifest.json','application/json'], ['assets/textivo-icon.svg','image/svg+xml']
 ]);
 
-test('same-origin v16 save survives current activation and an offline Spanish reload', {timeout: 60_000}, async () => {
+for(const upgrade of upgrades)test('same-origin '+upgrade.prior+' save survives current activation and offline '+upgrade.after+' reload', {timeout: 60_000}, async () => {
   // CI already checks out full history. Pin the exact prior source; no network or copied fixture.
   const previous = new Map([...assets.keys()].map(path => [
-    path, execFileSync('git',['show',v16+':'+path],{cwd:root,maxBuffer:4*1024*1024})
+    path, execFileSync('git',['show',upgrade.commit+':'+path],{cwd:root,maxBuffer:4*1024*1024})
   ]));
-  assert.match(previous.get('sw.js').toString(), /textivo-v16/);
-  assert.match(previous.get('index.html').toString(), /sw\.js\?v=16/);
+  assert(previous.get('sw.js').toString().includes('textivo-'+upgrade.prior));
+  assert(previous.get('index.html').toString().includes('sw.js?v='+upgrade.prior.slice(1)));
   const currentVersion = readFileSync(join(root,'js/app.js'),'utf8').match(/window\.TEXTIVO_BUILD\s*=\s*"(v\d+)"/)?.[1];
-  assert(currentVersion && currentVersion!=='v16');
+  assert(currentVersion && currentVersion!==upgrade.prior);
   let current = false;
   const server = createServer((request,response) => {
     const url = new URL(request.url,'http://fixture.test');
@@ -50,8 +53,14 @@ test('same-origin v16 save survives current activation and an offline Spanish re
     },version);
     const cacheReady = async version => page.waitForFunction(async v => {
       const names=await caches.keys();
-      return names.includes('textivo-'+v) &&
-        names.filter(k=>k.startsWith('textivo-')).length===1;
+      if(!names.includes('textivo-'+v) ||
+        names.filter(k=>k.startsWith('textivo-')).length!==1) return false;
+      const cache=await caches.open('textivo-'+v);
+      const scope=new URL('./',location.href);
+      const app=new URL('js/app.js?v='+v.slice(1),scope);
+      const css=new URL('css/style.css?v='+v.slice(1),scope);
+      const [script,style]=await Promise.all([cache.match(app),cache.match(css)]);
+      return Boolean(script && style && (await script.text()).includes('window.TEXTIVO_BUILD = "'+v+'"'));
     },version);
     const state = async (version,language,text,size) => {
       assert.equal(await page.evaluate(()=>window.TEXTIVO_BUILD),version);
@@ -61,37 +70,42 @@ test('same-origin v16 save survives current activation and an offline Spanish re
       assert.equal(await page.locator('#canvasPreset').inputValue(),'4:5');
       assert.equal(await page.locator('#size').inputValue(),size);
     };
-    const saved=()=>page.evaluate(()=>localStorage.getItem('textivo-project-v13'));
+    const saved=()=>page.evaluate(()=>({primary:localStorage.getItem('textivo-project-v13'),legacy:localStorage.getItem('textivo-project-v9')}));
     const legacy='дӯстон ñandú 中文 👩‍🎨 Cafe\u0301';
 
     await page.goto(home);
-    await controlled('v16');await cacheReady('v16');
-    await page.selectOption('#language','tg');
+    await controlled(upgrade.prior);await cacheReady(upgrade.prior);
+    await page.selectOption('#language',upgrade.before);
     await page.locator('#editor .text-line').first().fill(legacy);
     await page.selectOption('#canvasPreset','4:5');await page.fill('#size','48');
     await page.click('#saveBtn');
-    const legacySave=await saved();assert(legacySave);
-    assert.equal(JSON.parse(legacySave).lang,'tg');
-    await page.reload();await controlled('v16');
-    await state('v16','tg',legacy,'48');
+    const legacySave=await saved();assert(legacySave.primary);
+    assert.equal(legacySave.primary,legacySave.legacy);
+    assert.equal(JSON.parse(legacySave.primary).lang,upgrade.before);
+    await page.reload();await controlled(upgrade.prior);
+    await state(upgrade.prior,upgrade.before,legacy,'48');
+    await context.setOffline(true);await page.reload();await controlled(upgrade.prior);
+    await state(upgrade.prior,upgrade.before,legacy,'48');assert.deepEqual(await saved(),legacySave);
+    await context.setOffline(false);
     // This is a returning browser, same origin/scope/context. No clear-storage or unregister.
     current=true;
     await page.reload();await controlled(currentVersion);await cacheReady(currentVersion);
-    await state(currentVersion,'tg',legacy,'48');
-    assert.equal(await saved(),legacySave,'online upgrade must not modify the saved project');
+    await state(currentVersion,upgrade.before,legacy,'48');
+    assert.deepEqual(await saved(),legacySave,'online upgrade must not modify either saved project key');
 
-    const spanish=legacy+' — edición';
-    await page.selectOption('#language','es');
-    await page.locator('#editor .text-line').first().fill(spanish);
+    const edited=legacy+(upgrade.after==='es'?' — edición':' — édition');
+    await page.selectOption('#language',upgrade.after);
+    await page.locator('#editor .text-line').first().fill(edited);
     await page.fill('#size','64');await page.click('#saveBtn');
-    const newSave=await saved();assert.equal(JSON.parse(newSave).lang,'es');
-    assert.equal(JSON.parse(newSave).settings.size,'64');
-    assert.notEqual(newSave,legacySave);
+    const newSave=await saved();assert.equal(newSave.primary,newSave.legacy);
+    assert.equal(JSON.parse(newSave.primary).lang,upgrade.after);
+    assert.equal(JSON.parse(newSave.primary).settings.size,'64');
+    assert.notEqual(newSave.primary,legacySave.primary);
     await context.setOffline(true);
     await page.reload();await controlled(currentVersion);await cacheReady(currentVersion);
-    await state(currentVersion,'es',spanish,'64');
-    assert.equal(await saved(),newSave,'offline reload retains the new saved project');
-    assert.equal(await page.locator('#saveBtn').textContent(),'Guardar proyecto');
+    await state(currentVersion,upgrade.after,edited,'64');
+    assert.deepEqual(await saved(),newSave,'offline reload retains both saved project keys');
+    assert.equal(await page.locator('#saveBtn').textContent(),upgrade.saveLabel);
   } finally {
     await browser?.close();
     if(server.listening) await new Promise(resolve=>server.close(resolve));
