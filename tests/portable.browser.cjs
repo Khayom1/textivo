@@ -149,7 +149,8 @@ const playerLocales = [
   ['ru','Textivo — Экспорт анимации','Воспроизвести анимацию','Остановить','Готово','Строка','Остановлено','Анимация завершена','Нет текста для анимации'],
   ['tg','Textivo — Экспорти аниматсия','Аниматсияро оғоз кунед','Қатъ кунед','Омода','Сатр','Қатъ шуд','Аниматсия анҷом ёфт','Матне барои аниматсия нест'],
   ['es','Textivo — Exportación animada','Reproducir animación','Detener','Listo','Línea','Detenido','Animación finalizada','No hay texto para animar'],
-  ['fr','Textivo — Exportation animée','Lancer l’animation','Arrêter','Prêt','Ligne','Arrêté','Animation terminée','Aucun texte à animer']
+  ['fr','Textivo — Exportation animée','Lancer l’animation','Arrêter','Prêt','Ligne','Arrêté','Animation terminée','Aucun texte à animer'],
+ ["pt-BR", "Textivo — Exportação animada", "Reproduzir animação", "Parar", "Pronto", "Linha", "Parado", "Animação concluída", "Nenhum texto para animar"]
 ];
 for (const [lang,title,play,stop,ready,line,stopped,finished,empty] of playerLocales) {
 test(`standalone animated HTML uses ${lang} controls and replays both lines after Stop`, async t => {
@@ -235,7 +236,7 @@ test('mobile editor and import controls fit the viewport in each language', asyn
   const page = await openEditor(t);
   for (const width of [320, 390, 430, 600]) {
     await page.setViewportSize({width, height: 844});
-    for (const language of ['en', 'ru', 'tg', 'es', 'fr']) {
+    for (const language of ['en', 'ru', 'tg', 'es', 'fr', 'pt-BR']) {
       await page.selectOption('#language', language);
       const actual = await page.evaluate(() => document.documentElement.scrollWidth);
       assert.ok(actual <= width, language + ' layout is ' + actual + 'px wide at ' + width + 'px');
@@ -247,7 +248,7 @@ test('mobile editor and import controls fit the viewport in each language', asyn
 
 const staticLocales = [
  ['en','Textivo Export','Created with Textivo'],['ru','Экспорт Textivo','Создано в Textivo'],
- ['tg','Экспорти Textivo','Бо Textivo сохта шудааст'],['es','Exportación de Textivo','Creado con Textivo'],['fr','Exportation Textivo','Créé avec Textivo']
+ ['tg','Экспорти Textivo','Бо Textivo сохта шудааст'],['es','Exportación de Textivo','Creado con Textivo'],['fr','Exportation Textivo','Créé avec Textivo'],["pt-BR", "Exportação do Textivo", "Criado com Textivo"]
 ];
 for(const [lang,title,credit] of staticLocales)test('standalone static HTML locale '+lang, async t=>{
  const page=await openEditor(t);

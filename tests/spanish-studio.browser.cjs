@@ -8,7 +8,8 @@ const cases=[
  ['ru','Рабочая область','Язык','Полужирный','Квадрат · 1:1','↶ Отменить'],
  ['tg','Муҳаррири матн','Забон','Ғафс','Мураббаъ · 1:1','↶ Баргардон'],
  ['es','Espacio de trabajo de texto','Idioma','Negrita','Cuadrado · 1:1','↶ Deshacer'],
- ['fr','Espace de travail du texte','Langue','Gras','Carré · 1:1','↶ Annuler']
+ ['fr','Espace de travail du texte','Langue','Gras','Carré · 1:1','↶ Annuler'],
+ ["pt-BR", "Área de trabalho de texto", "Idioma", "Negrito", "Quadrado · 1:1", "↶ Desfazer"]
 ];
 for(const width of [320,1024])test('localized studio at '+width+' px, controls and authored text survive switching',async t=>{
  const page=await browser.newPage({offline:true,serviceWorkers:'block',viewport:{width,height:844}});
