@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const editor = $("editor");
 const animationScreen = $("animationScreen");
 let savedRange = null, undoStack = [], redoStack = [], animationToken = 0;
-window.TEXTIVO_BUILD = "v20";
+window.TEXTIVO_BUILD = "v21";
 
 const dict = {
 en: {
@@ -1035,8 +1035,8 @@ function updateTextStats(){
  if(target)target.textContent=t("statsLabel").replace("{chars}",String(characters)).replace("{words}",String(words)).replace("{lines}",String(lines));
 }
 function setTextToolStatus(message){const target=$("textToolsStatus");if(target)target.textContent=message}
-function editorTextNodes(){
- const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+function editorTextNodes(root=editor){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];let node;
  while((node=walker.nextNode()))nodes.push(node);
  return nodes;
@@ -1087,7 +1087,29 @@ $("titleCaseBtn").addEventListener("click",()=>{
  if(changed){remember();updatePreview();setTextToolStatus(t("changedText"))}
  else setTextToolStatus(t("noChange"));
 });
-$("trimSpacesBtn").addEventListener("click",()=>applyTextTransform(value=>value.replace(/[ \t]{2,}/g," ").replace(/^[ \t]+|[ \t]+$/g,""),t("spacesCleaned")));
+$("trimSpacesBtn").addEventListener("click",()=>{
+ let changed=false;
+ for(const row of editor.children){
+  const nodes=editorTextNodes(row), values=nodes.map(()=>"");
+  let seenText=false, pending=null;
+  nodes.forEach((node,index)=>{
+   for(const part of (node.nodeValue||"").match(/[ \t]+|[^ \t]+/g)||[]){
+    if(/^[ \t]/.test(part)){
+     if(seenText){
+      if(pending)pending.value=" ";
+      else pending={index,value:part.length===1?part:" "};
+     }
+     continue;
+    }
+    if(pending){values[pending.index]+=pending.value;pending=null}
+    values[index]+=part;seenText=true;
+   }
+  });
+  nodes.forEach((node,index)=>{if(node.nodeValue!==values[index]){node.nodeValue=values[index];changed=true}});
+ }
+ if(changed){remember();updatePreview();setTextToolStatus(t("spacesCleaned"))}
+ else setTextToolStatus(t("noChange"));
+});
 $("removeBlankBtn").addEventListener("click",()=>{
  const rows=[...editor.children],kept=rows.filter(row=>(row.textContent||"").trim());
  const removed=rows.length-kept.length;

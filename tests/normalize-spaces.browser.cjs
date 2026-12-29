@@ -1,0 +1,32 @@
+// Synthetic offline authoring; use real DOM and the public Project JSON / editor / history buttons.
+const {test}=require('node:test'),A=require('node:assert/strict'),{join}=require('node:path'),fs=require('node:fs/promises'),{chromium}=require('playwright');
+test('Normalize spaces preserves styled word separators, literal tabs/NBSP, history, preview and saved project',async t=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});t.after(()=>browser.close());
+ const ctx=await browser.newContext({serviceWorkers:'block',acceptDownloads:true,viewport:{width:320,height:844}});t.after(()=>ctx.close());
+ const page=await ctx.newPage(),origin='http://127.0.0.1:3103',unexpected=[],errors=[],dialogs=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{dialogs.push(d.type());return d.accept()});
+ const files=new Set(['/index.html','/js/app.js','/css/style.css','/assets/textivo-icon.svg','/manifest.json']);
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin&&files.has(u.pathname))return route.fulfill({path:join(__dirname,'..',u.pathname)});if(u.origin===origin&&u.pathname==='/favicon.ico')return route.fulfill({status:204});unexpected.push(u.href);return route.abort()});
+ await page.goto(origin+'/index.html');await page.waitForSelector('#projectJsonBtn');
+ await page.selectOption('#language','en');await page.locator('#editor .text-line').first().fill('Earlier saved project');await page.click('#saveBtn');
+ const saved=()=>page.evaluate(()=>[localStorage.getItem('textivo-project-v13'),localStorage.getItem('textivo-project-v9')]);
+ const old=await saved();A(old[0]);A.equal(old[0],old[1]);
+ const html='<div class="text-line"><span style="color:red">  Салом </span><b> ҷаҳон  </b></div><div class="text-line"><i>\tCafe\u0301</i><span style="color:blue">\t</span><u>monde\u00a0x  </u></div><div class="text-line"><span>A</span><b>\t </b><i>  B</i></div>';
+ const fixture={format:'textivo-project',schemaVersion:2,language:'en',content:{html},settings:{canvasPreset:'4:5',size:'48'}};
+ await page.locator('#projectImportFile').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await page.waitForFunction(()=>document.querySelector('#projectImportFile').value===''&&document.querySelectorAll('#editor>.text-line').length===3);
+ A.deepEqual(dialogs,['confirm','alert']);A.deepEqual(await saved(),old);
+ const snap=()=>page.evaluate(()=>({html:document.querySelector('#editor').innerHTML,rows:[...document.querySelectorAll('#editor>.text-line')].map(e=>e.textContent),preview:[...document.querySelectorAll('#previewText>.text-line')].map(e=>e.textContent),styles:[...document.querySelectorAll('#editor .text-line *')].map(e=>[e.tagName,e.getAttribute('style')]),preset:document.querySelector('#canvasPreset').value,size:document.querySelector('#size').value}));
+ const exportProject=async()=>{const d=page.waitForEvent('download');await page.click('#projectJsonBtn');const f=await d;const j=JSON.parse(await fs.readFile(await f.path(),'utf8'));delete j.exportedAt;return j};
+ const before=await snap(),preProject=await exportProject();
+ A.deepEqual(before.rows,['  Салом  ҷаҳон  ','\tCafe\u0301\tmonde\u00a0x  ','A\t   B']);
+ await page.click('#trimSpacesBtn');const fixed=await snap();
+ A.deepEqual(fixed.rows,['Салом ҷаҳон','Cafe\u0301\tmonde\u00a0x','A B']);A.deepEqual(fixed.preview,fixed.rows);A.deepEqual(fixed.styles,before.styles);
+ A.equal(fixed.preset,before.preset);A.equal(fixed.size,before.size);
+ const postProject=await exportProject();A.deepEqual(postProject.settings,preProject.settings);A.equal(postProject.language,preProject.language);A.equal(postProject.schemaVersion,preProject.schemaVersion);
+ await page.click('#trimSpacesBtn');A.deepEqual(await snap(),fixed);A.deepEqual(await saved(),old);
+ await page.click('#undoBtn');A.deepEqual(await snap(),before);A.deepEqual(await exportProject(),preProject);
+ await page.click('#redoBtn');A.deepEqual(await snap(),fixed);A.deepEqual(await exportProject(),postProject);
+ A.deepEqual(await saved(),old);await page.click('#saveBtn');const current=await saved();A.equal(current[0],current[1]);A.notEqual(current[0],old[0]);
+ await page.reload();A.deepEqual(await snap(),fixed);A.deepEqual(await saved(),current);A.deepEqual(errors,[]);A.deepEqual(unexpected,[]);
+});
