@@ -1,5 +1,5 @@
-const CACHE='textivo-v19';
-const FILES=['./','./index.html','./css/style.css?v=19','./js/app.js?v=19','./manifest.json','./assets/textivo-icon.svg'];
+const CACHE='textivo-v20';
+const FILES=['./','./index.html','./css/style.css?v=20','./js/app.js?v=20','./manifest.json','./assets/textivo-icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(FILES);
