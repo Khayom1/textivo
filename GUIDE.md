@@ -157,7 +157,7 @@ These commands keep the existing text styling wrappers in place. Check abbreviat
 
 ### Clean and organize lines
 
-- **Normalize spaces** reduces repeated spaces or tabs within text segments and trims their edges.
+- **Normalize spaces** reduces repeated spaces or tabs within text segments and trims their edges. When adjacent words have different inline styles, this can remove their separating space. Review the result and use Undo if needed; save a JSON backup before cleanup.
 - **Remove empty lines** deletes line boxes that contain no visible text.
 - **Remove duplicates** keeps the first version of each non-empty line and removes later copies. Comparison ignores letter case and repeated whitespace.
 - **Sort A–Z** sorts the line boxes alphabetically using the selected interface language.
@@ -417,7 +417,7 @@ Textivo currently provides:
 - Motion preview and configurable entrance/exit effects.
 - Browser-local project save and JSON import/export.
 - HTML, animated HTML, SVG, and PNG output.
-- English, Russian, and Tajik interface translations.
+- English, Russian, Tajik, Spanish, French, and Brazilian Portuguese interface translations.
 
 Textivo does not currently provide:
 
