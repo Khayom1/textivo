@@ -87,7 +87,7 @@ The main screen has two working columns on a wide display and a single vertical 
 6. **Motion Studio** — animation behavior and timing.
 7. **Export & projects** — saving, backups, and output files.
 
-The interface can be switched between English, Russian, and Tajik from the language selector in the header. Changing the interface language does not translate the text you wrote.
+The interface can be switched between English, Russian, Tajik, Spanish, French, and Brazilian Portuguese from the language selector in the header. Changing the interface language does not translate the text you wrote. The selected interface language is retained when you save a project or export an editable Project JSON. Unsupported language values fall back to English when opening a project.
 
 ---
 
@@ -286,9 +286,15 @@ Textivo offers two ways to keep a project.
 
 ### Save project
 
+**Project JSON format (v20 source):** The importer accepts structurally valid Textivo projects with an omitted schema version or integer version 1 or 2. A higher integer schema version is refused with a request to update Textivo; invalid versions are rejected as invalid project files. The workspace, settings, saved copies and undo history remain unchanged on refusal. Do not edit version numbers to force a project open. Keep an independent copy of the original JSON and open it using a compatible newer Textivo source when available.
+
+**Recovery when a saved copy cannot be read (v20 source):** If the newest saved copy is malformed but an older readable copy exists, Textivo offers to open that older copy without changing saved storage. The older copy may be stale, not the latest work. Declining leaves the starter workspace and saved bytes untouched. A saved copy requiring a newer Textivo version must not be silently replaced by an older version. Before explicitly replacing saved copies, export the currently displayed project as Project JSON; this will not recover unreadable saved data. An interrupted save may update one copy but not the other, so browser storage is not a guaranteed atomic backup. The warning and confirmation are available in all six interface languages.
+
 The header's Save project button stores the current project in the browser's local storage on this device. The project includes the text, interface language, canvas settings, and motion settings.
 
 This is convenient for returning to the same project in the same browser. It is not a cloud account and does not sync between devices.
+
+**If Save fails:** Keep the page open. Export the current workspace as Project JSON and retry Save only after resolving the storage problem. A failure can occur after one local copy has already been written; do not assume either that all changes were saved or that both previous copies are intact. In v20, Textivo cancels an earlier success label, keeps a translated retry label visible, and shows success only when both writes finish. A Project JSON backup captures the current workspace, not unreadable saved copies.
 
 ### Export Project JSON
 

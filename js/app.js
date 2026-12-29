@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const editor = $("editor");
 const animationScreen = $("animationScreen");
 let savedRange = null, undoStack = [], redoStack = [], animationToken = 0;
-window.TEXTIVO_BUILD = "v19";
+window.TEXTIVO_BUILD = "v20";
 
 const dict = {
 en: {
@@ -132,16 +132,19 @@ Object.assign(dict.tg,{textToolsTitle:"Асбобҳои матн",textToolsStatu
 Object.assign(dict.en,{
  projectImportBtn:"Import project JSON",importConfirm:"Replace the current workspace with this project?",
  importInvalid:"Could not open this Textivo project. Check the JSON file. Your current project is unchanged.",
+  "importNewer": "This project uses a newer format. Update Textivo before opening it. Your current project is unchanged.",
  importLarge:"The project file exceeds the 2 MB limit.",importDone:"Project imported."
 });
 Object.assign(dict.ru,{
  projectImportBtn:"Импорт проекта из JSON",importConfirm:"Заменить текущий проект выбранным?",
  importInvalid:"Не удалось открыть проект Textivo. Проверьте файл JSON. Текущий проект не изменён.",
+  "importNewer": "Этот проект использует более новый формат. Обновите Textivo перед открытием. Текущий проект не изменён.",
  importLarge:"Размер файла проекта превышает 2 МБ.",importDone:"Проект импортирован."
 });
 Object.assign(dict.tg,{
  projectImportBtn:"Ворид кардани лоиҳа аз JSON",importConfirm:"Лоиҳаи ҷориро бо лоиҳаи интихобшуда иваз мекунед?",
  importInvalid:"Лоиҳаи Textivo кушода нашуд. Файли JSON-ро санҷед. Лоиҳаи ҷорӣ тағйир наёфт.",
+  "importNewer": "Ин лоиҳа формати навтар дорад. Пеш аз кушодан Textivo-ро нав кунед. Лоиҳаи ҷорӣ бетағйир монд.",
  importLarge:"Андозаи файли лоиҳа аз 2 МБ зиёд аст.",importDone:"Лоиҳа ворид шуд."
 });
 // Spanish is staged until the complete studio UI and export flows are reviewed.
@@ -273,6 +276,7 @@ dict.es = {
   "projectImportBtn": "Importar proyecto JSON",
   "importConfirm": "¿Reemplazar el espacio de trabajo actual por este proyecto?",
   "importInvalid": "No se pudo abrir el proyecto de Textivo. Comprueba el archivo JSON. Tu proyecto actual no ha cambiado.",
+  "importNewer": "Este proyecto usa un formato más reciente. Actualiza Textivo antes de abrirlo. El proyecto actual no ha cambiado.",
   "importLarge": "El archivo del proyecto supera el límite de 2 MB.",
   "importDone": "Proyecto importado."
 };
@@ -322,7 +326,8 @@ Object.assign(dict.en, {
   "resetConfirm": "Reset text?",
   "saveLarge": "Project exceeds the 2 MB local-storage limit.",
   "saveDone": "Saved ✓",
-  "saveFailed": "Could not save project: {reason}",
+  "saveRetry": "Save failed — retry",
+  "saveFailed": "Could not finish saving. Keep this page open, export a project JSON backup, or retry Save. Do not assume the latest changes were saved.",
   "copied": "Copied.",
   "clipboardFailed": "Clipboard access is not available. Select and copy the text manually.",
   "svgFailed": "SVG export failed: {reason}",
@@ -379,7 +384,8 @@ Object.assign(dict.ru, {
   "resetConfirm": "Сбросить текст?",
   "saveLarge": "Проект превышает ограничение локального хранения в 2 МБ.",
   "saveDone": "Сохранено ✓",
-  "saveFailed": "Не удалось сохранить проект: {reason}",
+  "saveRetry": "Не сохранено — повторить",
+  "saveFailed": "Не удалось завершить сохранение. Не закрывайте страницу, экспортируйте резервную копию JSON или повторите сохранение. Не считайте последние изменения сохранёнными.",
   "copied": "Скопировано.",
   "clipboardFailed": "Буфер обмена недоступен. Выделите и скопируйте текст вручную.",
   "svgFailed": "Ошибка экспорта SVG: {reason}",
@@ -436,7 +442,8 @@ Object.assign(dict.tg, {
   "resetConfirm": "Матнро аз нав оғоз мекунӣ?",
   "saveLarge": "Лоиҳа аз ҳадди 2 МБ-и хотираи маҳаллӣ зиёд аст.",
   "saveDone": "Сабт шуд ✓",
-  "saveFailed": "Лоиҳа сабт нашуд: {reason}",
+  "saveRetry": "Сабт нашуд — такрор кун",
+  "saveFailed": "Сабт ба анҷом нарасид. Саҳифаро набандед, нусхаи эҳтиётии JSON гиред ё сабтро такрор кунед. Тағйироти охиринро сабтшуда ҳисоб накунед.",
   "copied": "Нусха гирифта шуд.",
   "clipboardFailed": "Дастрасӣ ба ҳофизаи нусхабардорӣ нест. Матнро дастӣ интихоб ва нусхабардорӣ кун.",
   "svgFailed": "Экспорти SVG ноком шуд: {reason}",
@@ -493,7 +500,8 @@ Object.assign(dict.es, {
   "resetConfirm": "¿Restablecer el texto?",
   "saveLarge": "El proyecto supera el límite de almacenamiento local de 2 MB.",
   "saveDone": "Guardado ✓",
-  "saveFailed": "No se pudo guardar el proyecto: {reason}",
+  "saveRetry": "Error al guardar — reintentar",
+  "saveFailed": "No se pudo completar el guardado. Mantén esta página abierta, exporta una copia de seguridad JSON del proyecto o vuelve a guardar. No des por guardados los últimos cambios.",
   "copied": "Texto copiado.",
   "clipboardFailed": "No se puede acceder al portapapeles. Selecciona y copia el texto manualmente.",
   "svgFailed": "Error al exportar SVG: {reason}",
@@ -636,6 +644,7 @@ dict.fr = {
   "projectImportBtn": "Importer un projet JSON",
   "importConfirm": "Remplacer l’espace de travail actuel par ce projet ?",
   "importInvalid": "Impossible d’ouvrir ce projet Textivo. Vérifiez le fichier JSON. Votre projet actuel reste inchangé.",
+  "importNewer": "Ce projet utilise un format plus récent. Mettez Textivo à jour avant de l’ouvrir. Votre projet actuel reste inchangé.",
   "importLarge": "Le fichier de projet dépasse la limite de 2 Mo.",
   "importDone": "Projet importé.",
   "heroEyebrow": "STUDIO DE TYPOGRAPHIE PROFESSIONNEL",
@@ -683,7 +692,8 @@ dict.fr = {
   "resetConfirm": "Réinitialiser le texte ?",
   "saveLarge": "Le projet dépasse la limite de stockage local de 2 Mo.",
   "saveDone": "Enregistré ✓",
-  "saveFailed": "Impossible d’enregistrer le projet : {reason}",
+  "saveRetry": "Échec de l’enregistrement — réessayer",
+  "saveFailed": "Impossible de terminer l’enregistrement. Laissez cette page ouverte, exportez une sauvegarde JSON du projet ou réessayez. Ne considérez pas les dernières modifications comme enregistrées.",
   "copied": "Copié.",
   "clipboardFailed": "L’accès au presse-papiers est indisponible. Sélectionnez et copiez le texte manuellement.",
   "svgFailed": "Échec de l’exportation SVG : {reason}",
@@ -824,6 +834,7 @@ dict["pt-BR"] = {
   "projectImportBtn": "Importar projeto JSON",
   "importConfirm": "Substituir a área de trabalho atual por este projeto?",
   "importInvalid": "Não foi possível abrir este projeto Textivo. Verifique o arquivo JSON. Seu projeto atual permanece inalterado.",
+  "importNewer": "Este projeto usa um formato mais recente. Atualize o Textivo antes de abri-lo. Seu projeto atual permanece inalterado.",
   "importLarge": "O arquivo do projeto excede o limite de 2 MB.",
   "importDone": "Projeto importado.",
   "heroEyebrow": "ESTÚDIO PROFISSIONAL DE TIPOGRAFIA",
@@ -871,7 +882,8 @@ dict["pt-BR"] = {
   "resetConfirm": "Redefinir o texto?",
   "saveLarge": "O projeto excede o limite de armazenamento local de 2 MB.",
   "saveDone": "Salvo ✓",
-  "saveFailed": "Não foi possível salvar o projeto: {reason}",
+  "saveRetry": "Falha ao salvar — tentar novamente",
+  "saveFailed": "Não foi possível concluir o salvamento. Mantenha esta página aberta, exporte um backup JSON do projeto ou tente salvar novamente. Não considere as últimas alterações salvas.",
   "copied": "Copiado.",
   "clipboardFailed": "A área de transferência não está disponível. Selecione e copie o texto manualmente.",
   "svgFailed": "Falha ao exportar SVG: {reason}",
@@ -908,6 +920,7 @@ function translate(lang){
  Object.entries(templateKeys).forEach(([value,key])=>{const option=$("templateSelect")?.querySelector(`option[value="${value}"]`);if(option)option.textContent=d[key]||dict.en[key]});
  const placeholders={findText:d.findPlaceholder||dict.en.findPlaceholder,replaceText:d.replacePlaceholder||dict.en.replacePlaceholder};
  Object.entries(placeholders).forEach(([id,value])=>{const el=$(id);if(el)el.placeholder=value});
+ $("saveBtn").textContent=d[saveFeedbackKey];
  document.documentElement.lang=lang;
 }
 $("language").addEventListener("change",e=>{translate(e.target.value);updateTextStats()});
@@ -1204,12 +1217,32 @@ $("resetBtn").addEventListener("click",()=>{
  if(confirm(t("resetConfirm"))){editor.innerHTML='<div class="text-line" contenteditable="true" spellcheck="false">Create something amazing.</div>';normalizeLines();undoStack=[];redoStack=[];lastRememberedHTML=editor.innerHTML;updatePreview()}
 });
 
+// Retain saved bytes when startup cannot read the newest available copy.
+const recoveryMessages={
+ en:["The newer saved copy could not be read. Open an older, potentially stale copy in the editor? Neither saved copy will be changed. Export Project JSON before saving.","No readable saved project was found. Saved copies have not been changed.","A saved project requires a newer Textivo version. No older copy was loaded.","Replace the existing saved copies with this workspace? Export this workspace as Project JSON first; it will not back up unreadable saved copies."],
+ ru:["Не удалось прочитать более новую сохранённую копию. Открыть более старую, возможно устаревшую копию в редакторе? Сохранённые копии не изменятся. Перед сохранением экспортируйте проект JSON.","Не найден читаемый сохранённый проект. Сохранённые копии не изменены.","Сохранённому проекту требуется более новая версия Textivo. Старая копия не загружена.","Заменить сохранённые копии текущим проектом? Сначала экспортируйте текущий проект JSON; это не сохранит нечитаемые копии."],
+ tg:["Нусхаи нави захирашуда хонда нашуд. Нусхаи кӯҳнатарро, ки метавонад нонав бошад, дар муҳаррир кушоем? Нусхаҳои захирашуда тағйир намеёбанд. Пеш аз захира JSON-и лоиҳаро содир кунед.","Лоиҳаи захирашудаи хондашаванда ёфт нашуд. Нусхаҳо тағйир наёфтанд.","Лоиҳаи захирашуда версияи навтари Textivo-ро талаб мекунад. Нусхаи кӯҳна бор нашуд.","Нусхаҳои захирашударо бо ин лоиҳа иваз кунем? Аввал JSON-и лоиҳаи ҷориро содир кунед; ин нусхаҳои хонданашавандаро ҳифз намекунад."],
+ es:["No se pudo leer la copia guardada más reciente. ¿Abrir una copia anterior, posiblemente desactualizada, en el editor? No se modificarán las copias guardadas. Exporta el proyecto JSON antes de guardar.","No se encontró un proyecto guardado legible. Las copias guardadas no se han modificado.","Un proyecto guardado requiere una versión más reciente de Textivo. No se cargó una copia anterior.","¿Reemplazar las copias guardadas con este proyecto? Exporta primero este proyecto JSON; no hará una copia de los datos guardados ilegibles."],
+ fr:["La copie enregistrée la plus récente est illisible. Ouvrir une copie antérieure, potentiellement obsolète, dans l’éditeur ? Les copies enregistrées ne seront pas modifiées. Exportez le projet JSON avant d’enregistrer.","Aucun projet enregistré lisible n’a été trouvé. Les copies enregistrées n’ont pas été modifiées.","Un projet enregistré nécessite une version plus récente de Textivo. Aucune copie antérieure n’a été chargée.","Remplacer les copies enregistrées par cet espace de travail ? Exportez d’abord ce projet JSON ; cela ne sauvegardera pas les copies illisibles."],
+ "pt-BR":["Não foi possível ler a cópia salva mais recente. Abrir uma cópia anterior, possivelmente desatualizada, no editor? Nenhuma das cópias salvas será alterada. Exporte o projeto JSON antes de salvar.","Nenhum projeto salvo legível foi encontrado. As cópias salvas não foram alteradas.","Um projeto salvo requer uma versão mais recente do Textivo. Nenhuma cópia anterior foi carregada.","Substituir as cópias salvas por este projeto? Exporte primeiro este projeto JSON; isso não fará backup das cópias salvas ilegíveis."]
+};
+function recoveryMessage(index,lang=$("language").value){return (recoveryMessages[resolveLocale(lang)]||recoveryMessages.en)[index]}
+let startupRecoveryPending=false;
+let saveFeedbackKey="saveBtn", saveFeedbackTimer=null;
+function refreshSaveFeedback(){ $("saveBtn").textContent=t(saveFeedbackKey); }
 $("saveBtn").addEventListener("click",()=>{
+ if(startupRecoveryPending&&!confirm(recoveryMessage(3)))return;
+ if(saveFeedbackTimer!==null){clearTimeout(saveFeedbackTimer);saveFeedbackTimer=null}
+ try{
  const ids=["font","size","color","highlight","transparentHighlight","spacing","wordSpacing","weight","align","shadow","linePause","deletePause","loopMode","animateBy","entranceEffect","exitEffect","unitDuration","unitDelay","canvasPreset"],settings={};
  ids.forEach(id=>{const el=$(id);if(el)settings[id]=el.type==="checkbox"?el.checked:el.value});
  const project={format:"textivo-project",schemaVersion:2,app:"Textivo",author:"Khayom Abdurahmonov",authorGithub:"https://github.com/Khayom1",savedAt:new Date().toISOString(),html:sanitizeEditorHTML(editor.innerHTML),lang:resolveLocale($("language").value),bg:$("canvasBg").value,transparentBg:hasTransparentBackground(),defaultColor:$("defaultColor").value,align:$("align").value,settings};
- try{const data=JSON.stringify(project);if(data.length>2000000)throw new Error(t("saveLarge"));localStorage.setItem("textivo-project-v13",data);localStorage.setItem("textivo-project-v9",data);$("saveBtn").textContent=t("saveDone");setTimeout(()=>$("saveBtn").textContent=t("saveBtn"),1600)}
- catch(error){alert(formatText(t("saveFailed"),{reason:error.message}))}
+  const data=JSON.stringify(project);
+  if(data.length>2000000){saveFeedbackKey="saveRetry";refreshSaveFeedback();alert(t("saveLarge")+"\n"+t("saveFailed"));return}
+  localStorage.setItem("textivo-project-v13",data);localStorage.setItem("textivo-project-v9",data);startupRecoveryPending=false;
+  saveFeedbackKey="saveDone";refreshSaveFeedback();
+  saveFeedbackTimer=setTimeout(()=>{saveFeedbackTimer=null;saveFeedbackKey="saveBtn";refreshSaveFeedback()},1600);
+ }catch{saveFeedbackKey="saveRetry";refreshSaveFeedback();alert(t("saveFailed"))}
 });
 function download(name,data,type){
  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");
@@ -1663,14 +1696,30 @@ $("transparentBg").addEventListener("change",()=>{updatePreview();animationScree
 
 let project=null;
 try{
- project=JSON.parse(localStorage.getItem("textivo-project-v13")||localStorage.getItem("textivo-project-v9")||localStorage.getItem("textivo-project-v8")||localStorage.getItem("textivo-project-v7")||localStorage.getItem("textivo-project-v5")||"null");
+ let unreadable=false,future=false;
+ for(const key of ["textivo-project-v13","textivo-project-v9","textivo-project-v8","textivo-project-v7","textivo-project-v5"]){
+  const raw=localStorage.getItem(key);
+  if(raw===null||raw===undefined)continue;
+  let candidate;
+  try{candidate=JSON.parse(raw)}catch{unreadable=true;continue}
+  if(candidate&&typeof candidate==="object"&&Number.isInteger(candidate.schemaVersion)&&candidate.schemaVersion>2){future=true;break}
+  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate)||typeof candidate.html!=="string"||
+     (candidate.format!==undefined&&candidate.format!=="textivo-project")||
+     (candidate.schemaVersion!==undefined&&![1,2].includes(candidate.schemaVersion))||
+     (candidate.settings!==undefined&&(!candidate.settings||typeof candidate.settings!=="object"||Array.isArray(candidate.settings)))){unreadable=true;continue}
+  if(!unreadable||confirm(recoveryMessage(0,candidate.lang)))project=candidate;
+  startupRecoveryPending=unreadable;
+  break;
+ }
+ if(future){startupRecoveryPending=true;alert(recoveryMessage(2))}
+ else if(unreadable&&!startupRecoveryPending){startupRecoveryPending=true;alert(recoveryMessage(1))}
  if(project){
-  editor.innerHTML=sanitizeEditorHTML(project.html||editor.innerHTML);
+  editor.innerHTML=sanitizeEditorHTML(project.html);
   $("language").value=resolveLocale(project.lang);
   $("canvasBg").value=project.bg||"#20202b";$("transparentBg").checked=!!project.transparentBg;$("defaultColor").value=project.defaultColor||"#ffffff";
   const s=project.settings||{};["font","size","color","highlight","transparentHighlight","spacing","wordSpacing","weight","align","shadow","linePause","deletePause","loopMode","animateBy","entranceEffect","exitEffect","unitDuration","unitDelay","canvasPreset"].forEach(id=>{if(s[id]!==undefined&&$(id)){if($(id).type==="checkbox")$(id).checked=!!s[id];else $(id).value=s[id]}});
  }
-}catch(error){console.warn("Could not restore project",error)}
+}catch(error){startupRecoveryPending=true;console.warn("Could not restore project",error);alert(recoveryMessage(1))}
 normalizeLines();
 if(project && project.settings && project.settings.transparentHighlight!==undefined)
   $("transparentHighlight").checked=!!project.settings.transparentHighlight;
@@ -1794,7 +1843,13 @@ setAnimationStatus("ready");
     let next;
     try {
       if (file.size > 2000000) return alert(t("importLarge"));
-      next = prepareImport(JSON.parse(await file.text()));
+      const data = JSON.parse(await file.text());
+      if (data?.format === "textivo-project" && Object.hasOwn(data, "schemaVersion")) {
+        const version = data.schemaVersion;
+        if (!Number.isSafeInteger(version) || version < 1) return alert(t("importInvalid"));
+        if (version > 2) return alert(t("importNewer"));
+      }
+      next = prepareImport(data);
     } catch {
       return alert(t("importInvalid"));
     } finally { fileInput.value = ""; }
