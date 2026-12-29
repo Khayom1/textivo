@@ -9,7 +9,7 @@ test('six complete studio dictionaries share canonical keys and placeholders; lo
   assert(start>=0&&end>start);
   const {dict,resolveLocale}=vm.runInNewContext(source.slice(start,end)+'\n({dict,resolveLocale})');
   const keys=Object.keys(dict.en).sort();
-  assert.equal(keys.length,186);
+  assert.equal(keys.length,188);
   const tokens=value=>(value.match(/\{\w+\}/g)||[]).sort();
   for(const locale of ['en','ru','tg','es','fr','pt-BR']){
     assert.equal(resolveLocale(locale),locale);
