@@ -1,6 +1,6 @@
 # Textivo — Complete User Guide
 
-**Build 15 · Text-only creative studio**  
+**Source build v21 · Text-only creative studio**  
 **Creator:** Khayom Abdurahmonov · [GitHub @Khayom1](https://github.com/Khayom1)  
 **Project:** [github.com/Khayom1/textivo](https://github.com/Khayom1/textivo)
 
@@ -157,7 +157,7 @@ These commands keep the existing text styling wrappers in place. Check abbreviat
 
 ### Clean and organize lines
 
-- **Normalize spaces** reduces repeated spaces or tabs within text segments and trims their edges.
+- **Normalize spaces** trims ASCII spaces and tabs at the beginning and end of each editable row, then collapses repeated interior spaces or tabs across styled segments. One separating space remains in the first whitespace run; a single interior tab, nonbreaking spaces (NBSP), combining marks and other characters remain literal. The original style wrappers remain. Undo restores a changed result in one step; repeating the operation without changes adds no Undo entry. Review the result and keep a JSON backup.
 - **Remove empty lines** deletes line boxes that contain no visible text.
 - **Remove duplicates** keeps the first version of each non-empty line and removes later copies. Comparison ignores letter case and repeated whitespace.
 - **Sort A–Z** sorts the line boxes alphabetically using the selected interface language.
@@ -286,15 +286,15 @@ Textivo offers two ways to keep a project.
 
 ### Save project
 
-**Project JSON format (v20 source):** The importer accepts structurally valid Textivo projects with an omitted schema version or integer version 1 or 2. A higher integer schema version is refused with a request to update Textivo; invalid versions are rejected as invalid project files. The workspace, settings, saved copies and undo history remain unchanged on refusal. Do not edit version numbers to force a project open. Keep an independent copy of the original JSON and open it using a compatible newer Textivo source when available.
+**Project JSON format:** The importer accepts structurally valid Textivo projects with an omitted schema version or integer version 1 or 2. A higher integer schema version is refused with a request to update Textivo; invalid versions are rejected as invalid project files. The workspace, settings, saved copies and undo history remain unchanged on refusal. Do not edit version numbers to force a project open. Keep an independent copy of the original JSON and open it using a compatible newer Textivo source when available.
 
-**Recovery when a saved copy cannot be read (v20 source):** If the newest saved copy is malformed but an older readable copy exists, Textivo offers to open that older copy without changing saved storage. The older copy may be stale, not the latest work. Declining leaves the starter workspace and saved bytes untouched. A saved copy requiring a newer Textivo version must not be silently replaced by an older version. Before explicitly replacing saved copies, export the currently displayed project as Project JSON; this will not recover unreadable saved data. An interrupted save may update one copy but not the other, so browser storage is not a guaranteed atomic backup. The warning and confirmation are available in all six interface languages.
+**Recovery when a saved copy cannot be read:** If the newest saved copy is malformed but an older readable copy exists, Textivo offers to open that older copy without changing saved storage. The older copy may be stale, not the latest work. Declining leaves the starter workspace and saved bytes untouched. A saved copy requiring a newer Textivo version must not be silently replaced by an older version. Before explicitly replacing saved copies, export the currently displayed project as Project JSON; this will not recover unreadable saved data. An interrupted save may update one copy but not the other, so browser storage is not a guaranteed atomic backup. The warning and confirmation are available in all six interface languages.
 
 The header's Save project button stores the current project in the browser's local storage on this device. The project includes the text, interface language, canvas settings, and motion settings.
 
 This is convenient for returning to the same project in the same browser. It is not a cloud account and does not sync between devices.
 
-**If Save fails:** Keep the page open. Export the current workspace as Project JSON and retry Save only after resolving the storage problem. A failure can occur after one local copy has already been written; do not assume either that all changes were saved or that both previous copies are intact. In v20, Textivo cancels an earlier success label, keeps a translated retry label visible, and shows success only when both writes finish. A Project JSON backup captures the current workspace, not unreadable saved copies.
+**If Save fails:** Keep the page open. Export the current workspace as Project JSON and retry Save only after resolving the storage problem. A failure can occur after one local copy has already been written; do not assume either that all changes were saved or that both previous copies are intact. Textivo cancels an earlier success label, keeps a translated retry label visible, and shows success only when both writes finish. A Project JSON backup captures the current workspace, not unreadable saved copies.
 
 ### Export Project JSON
 
@@ -417,7 +417,7 @@ Textivo currently provides:
 - Motion preview and configurable entrance/exit effects.
 - Browser-local project save and JSON import/export.
 - HTML, animated HTML, SVG, and PNG output.
-- English, Russian, and Tajik interface translations.
+- English, Russian, Tajik, Spanish, French, and Brazilian Portuguese interface translations.
 
 Textivo does not currently provide:
 
