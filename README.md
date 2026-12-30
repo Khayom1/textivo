@@ -8,7 +8,7 @@ Turn a phrase into a quote card, a headline into an animated title, or a lesson 
 
 **Text-only · Local-first · No account required**
 
-**Source version: v19** (not a published release)
+**Source version: v21** (not a published release)
 
 [Quick start](#quick-start) · [Features](#features) · [Export](#export) · [Languages](#languages) · [Testing](#testing)
 
@@ -91,11 +91,11 @@ For Android with Termux or further setup, see [Installation](INSTALL.txt). Node.
 | Export PNG | Static image to share | No |
 | Copy text | Reuse the wording without formatting | Text only; no styles or settings |
 
-Preview an exported file in your intended browser or viewer. Fonts, glyph shaping and motion support can differ across environments. SVG and HTML are not guaranteed to look identical on devices with different fonts. Textivo does not currently export an MP4 or GIF animation. For multi-line selection styling, verify that editor rows remain separate; style line by line if needed. Check mixed-script images, particularly when using nonzero spacing.
+Preview an exported file in your intended browser or viewer. Fonts, glyph shaping and motion support can differ across environments. SVG and HTML are not guaranteed to look identical on devices with different fonts. Textivo does not currently export an MP4 or GIF animation. For multi-line selection styling, verify that editor rows remain separate; style line by line if needed. Check mixed-script images, particularly when using nonzero spacing. Normalize spaces trims ASCII spaces and tabs at row edges and collapses repeated interior spaces or tabs across styled segments. It keeps one separator in the first whitespace run, retains a single interior tab and leaves nonbreaking spaces and other characters unchanged. Review the result and use Undo if needed.
 
 ## Languages
 
-This source offers six interface choices. Brazilian Portuguese is introduced in v19.
+This source offers six interface choices, including Brazilian Portuguese introduced in v19.
 
 | Language | Status |
 | --- | --- |
@@ -104,7 +104,7 @@ This source offers six interface choices. Brazilian Portuguese is introduced in 
 | Тоҷикӣ · TG | Available |
 | Español · ES | Available |
 | Français · FR | Available |
-| Português (Brasil) · PT-BR | Available in v19 |
+| Português (Brasil) · PT-BR | Available since v19 |
 
 Changing the interface language does **not** translate authored text. Save or export an editable Project JSON to retain the selected language with the composition. Missing or unsupported interface-language values fall back to English. Static and animated HTML include localized titles; the animated player also includes localized controls and status messages. Text rendering also depends on the device/browser fonts. Broader translation, native input-method and right-to-left script support are roadmap goals rather than a claim of complete current support.
 
@@ -114,7 +114,8 @@ The core editor runs in the browser without an account, backend or paid API. Exp
 
 - **Save project** keeps the last saved composition in browser storage, on that browser and origin.
 - **Project JSON** is the portable, editable backup. Keep an independent copy for important work.
-- Importing replaces the active workspace; press **Save project** afterward if you want that version to reopen.
+- Importing replaces the active workspace after confirmation; future-format or invalid files are refused without replacing it. Press **Save project** afterward if you want that version to reopen.
+- If a saved copy is unreadable, recovery may offer an older, potentially stale copy without changing saved bytes. The editor asks before overwriting those copies. If Save fails, keep the page open, export the displayed project as JSON, and retry after resolving the storage problem. The two storage writes are not atomic; a backup of the displayed project does not recover unreadable saved bytes. See the [recovery guide](GUIDE.md#9-save-and-manage-project-files).
 - Import files must be at most 2,000,000 bytes. Local Save limits the serialized project to 2,000,000 JavaScript string units, and browser storage limits can be lower.
 - Offline caching is not a backup. Clearing site data may permanently remove a locally saved project; restore from a downloaded JSON if available.
 
@@ -139,7 +140,11 @@ The [GitHub Actions quality workflow](.github/workflows/quality.yml) runs regres
 
 **Regression evidence:** [v17 main CI 51986092349](https://github.com/Khayom1/textivo/actions/runs/51986092349) passed the four-language suite and a warm offline upgrade. [v18 CI 52009382124](https://github.com/Khayom1/textivo/actions/runs/52009382124) passed all 44 unit and pinned Chromium checks at source revision `b0199da3af67ecd343e63d378f2bc0568ddca5e8`, including French local save and JSON import, five-language HTML exports, responsive controls, and returning-browser upgrades from v16 and v17 with offline reload. This is not evidence of physical-device, native input-method or assistive-technology testing.
 
-**Post-merge evidence:** [Actual v18 main CI 52273895617](https://github.com/Khayom1/textivo/actions/runs/52273895617) passed after French integration. The v19 regression suite extends the checks with Portuguese persistence, localized HTML exports and a warm v18→v19 offline upgrade. The previous v18 evidence does not establish v19 acceptance; see the current revision’s CI result.
+**Post-merge baseline:** [v19 main CI 52354133710](https://github.com/Khayom1/textivo/actions/runs/52354133710) passed on commit `269effad5e18bbbcc13f7ae74a9426b318ad4976`, including Portuguese persistence, localized HTML exports and a warm v18→v19 offline upgrade.
+
+**Recovery regression evidence:** [v20 PR CI 52415083478](https://github.com/Khayom1/textivo/actions/runs/52415083478) passed all 51 unit and pinned Chromium checks on commit `c44fc6c364e2ca8191959f6ce999c11d0b33ddf7`, including v19→v20 offline Portuguese persistence, recovery and overwrite consent, save-failure retry, and future-format import refusal. [Post-merge CI 52581130303](https://github.com/Khayom1/textivo/actions/runs/52581130303) then passed all 51 checks on main commit `5037a86c55a02dd031a8cb52047b8be60498e6c0`. This is source verification, not a published release or deployment.
+
+**Styled-text regression evidence:** [v21 candidate CI 52625344884](https://github.com/Khayom1/textivo/actions/runs/52625344884) passed all 54 unit and pinned Chromium checks on commit `2e01a28baeca762ea7871ea7fa60a078faaa7837`, including styled word separators, Undo/Redo, saved-project preservation and a warm v20→v21 offline upgrade. This verifies that candidate source only; it is not evidence of a published release or deployment. Check the current revision’s CI for integrated-tree results.
 
 Automated Chromium tests are not physical-phone, native screen-reader, native keyboard/input-method or Firefox/Safari acceptance. Font rendering, touch selection, keyboard access and exported-file fidelity need separate checks.
 
