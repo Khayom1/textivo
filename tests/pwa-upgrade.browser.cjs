@@ -1,4 +1,4 @@
-// Real Chromium: upgrade returning saves from the reviewed v16, v17, v18 and v19 versions.
+// Real Chromium: upgrade returning saves from the reviewed v16, v17, v18, v19 and v20 versions.
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
@@ -12,7 +12,8 @@ const upgrades=[
   {prior:'v16',commit:'f07c82d17d6065c5335311369d52b25d7f93225b',before:'tg',after:'es',saveLabel:'Guardar proyecto'},
   {prior:'v17',commit:'0d4c44ec43235c150e9850b0f690b842bcf54679',before:'es',after:'fr',saveLabel:'Enregistrer le projet'},
   {prior:'v18',commit:'546a90221b361c683529ccff5cec1cadaa4cf489',before:'fr',after:'pt-BR',saveLabel:'Salvar projeto'},
-  {prior:'v19',commit:'269effad5e18bbbcc13f7ae74a9426b318ad4976',before:'pt-BR',after:'pt-BR',saveLabel:'Salvar projeto'}
+  {prior:'v19',commit:'269effad5e18bbbcc13f7ae74a9426b318ad4976',before:'pt-BR',after:'pt-BR',saveLabel:'Salvar projeto'},
+  {prior:'v20',commit:'5037a86c55a02dd031a8cb52047b8be60498e6c0',before:'pt-BR',after:'pt-BR',saveLabel:'Salvar projeto'}
 ];
 const assets = new Map([
   ['index.html','text/html'], ['js/app.js','text/javascript'],
